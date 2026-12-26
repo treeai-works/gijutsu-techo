@@ -6,6 +6,12 @@
 
 制作・運営　TreeAI Works
 
+## 電気設備工事の設計と積算
+
+[電気設備工事の索引](https://treeai-works.github.io/gijutsu-techo/electric/)には、電技解釈、数量積算、国の改修、東京都と国の標準仕様をまとめました。設計と積算の15分野から、テーマ別の本文、原典、工事別チェックを開けます。標準仕様書の絞り込みでは国の電気改修を独立して選択できます。
+
+電気設備の追加原稿は electric-design.json（電技解釈・数量積算・国の改修）、electric-power.json（受変電・電源）、electric-devices.json（照明・配線・動力等）、electric-comms.json（通信・防災）です。テーマを追加するときは build.py の electric_blocks に先頭記事のIDを登録してください。
+
 ## GHP空調更新の設計照合
 
 [最優先10件](https://treeai-works.github.io/gijutsu-techo/ghp/) ・ [優先31件](https://treeai-works.github.io/gijutsu-techo/ghp/priority/) ・ [全110件](https://treeai-works.github.io/gijutsu-techo/ghp/all/)
@@ -40,7 +46,7 @@
 
 ## 記事の追加と公開
 
-標準仕様書の追加原稿は specs.json です。都電気は pe、都機械は pm、国電気は ne、国機械は nm、国建築は na で始まる記事番号を使います。出典に編・条項・PDF上のページを記載し、工事別チェックの spec_sets も更新します。条文の要点と照合のポイントは改行で分けます。
+従来の標準仕様書の追加原稿は specs.json です。都電気は pe、都機械は pm、国電気は ne、国機械は nm、国建築は na で始まる記事番号を使います。出典に編・条項・PDF上のページを記載し、工事別チェックの spec_sets も更新します。条文の要点と照合のポイントは改行で分けます。
 
 監査と事故の追加原稿は cases.json です。本文は公表された事例と編集上の確認例の2段落を改行で分け、個別の参照先とページ・項番を添えます。新規テーマは build.py の case_sections に、確認項目は case_sets に登録してください。関連する解説テーマがある場合は case_topics に先頭記事のIDを指定します。
 

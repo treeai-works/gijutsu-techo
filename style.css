@@ -315,3 +315,17 @@ nav .aiNav{color:#006a64}
  .airrow p,.airout{margin:4px 0;font-size:10pt}
 }
 
+
+.designentry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.designentry .airentry{margin:0;font-size:14px;line-height:1.65}
+.designentry .airentry:first-child{background:#0b4946;color:white}
+.designentry .airentry:first-child span{color:#ffda91}
+.designentry .airentry:first-child:hover{background:#006a64}
+.electric-index .eltoc{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin:16px 0}
+.eltoc a{display:flex;align-items:center;justify-content:space-between;gap:7px;line-height:1.45;padding:8px 10px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line);text-decoration:none}
+.eltoc a:hover{background:var(--haze)}
+.eltoc a small{color:var(--soft);font-variant-numeric:tabular-nums}
+.electric-index .elpoint{background:var(--haze);border-left:3px solid var(--green);padding:11px 15px;font-size:14px;line-height:1.75}
+.electric-index .area-title h2{line-height:1.5}
+@media(max-width:700px){.designentry,.electric-index .eltoc{grid-template-columns:1fr;gap:5px}.designentry .airentry{padding:8px 11px;font-size:13px}.electric-index .area-title{flex-wrap:wrap}}
+@media print{.eltoc,.designentry{display:none!important}}
