@@ -8,6 +8,9 @@
 
 ## 調べる
 
+- [監査と事故から学ぶ](https://treeai-works.github.io/gijutsu-techo/cases/)で、工事監査・会計検査・事故の別、工程、公表元から事例を絞り込めます。公表された経緯と技術手帳の確認例を区別し、個別の監査意見、過去の積算基準、推定原因を別の工事にそのまま当てはめないでください。
+- 事例に基づく工事別チェックは[学校の空調更新](https://treeai-works.github.io/gijutsu-techo/review/?work=cases-hvac)、[受変電更新と停電](https://treeai-works.github.io/gijutsu-techo/review/?work=cases-power)、[積算・見積査定](https://treeai-works.github.io/gijutsu-techo/review/?work=audit-cost)から始められます。
+
 - [消防審査の索引](https://treeai-works.github.io/gijutsu-techo/fire/)から、東京消防庁の『予防事務審査・検査基準』をもとにした記事を検索できます。Ⅰは2026年7月13日、Ⅱ・Ⅲは2026年3月16日現在の掲載版を参照しています。東京消防庁管内の審査上の運用を扱います。◆印の行政指導を法令上の要求と区別してください。
 - 工事別にまとめて読む場合は[学校の空調改修](https://treeai-works.github.io/gijutsu-techo/review/?work=school-air)、[停電・電源切替](https://treeai-works.github.io/gijutsu-techo/review/?work=shutdown)、[天井・間仕切り](https://treeai-works.github.io/gijutsu-techo/review/?work=ceiling)を利用できます。
 
@@ -23,6 +26,8 @@
 - ウェブ参照に対応したAIにURLと質問を渡せます。閲覧が制限される場合は、必要な本文・質問・出典をまとめてコピーできます。サイトからAIへの送信や利用者の資料のアップロードは行いません。しおりは利用者のブラウザ内に保存されます。別のブラウザやドメインには引き継がれません。
 
 ## 記事の追加と公開
+
+監査と事故の追加原稿は cases.json です。本文は公表された事例と編集上の確認例の2段落を改行で分け、個別の参照先とページ・項番を添えます。新規テーマは build.py の case_sections に、確認項目は case_sets に登録してください。関連する解説テーマがある場合は case_topics に先頭記事のIDを指定します。
 
 1. 原稿は `articles.json` と消防審査の追加記事用の `fire.json` にあります。消防審査の新しいテーマには、先頭記事のIDを `build.py` の `fire_areas` に登録してください。固定の `id`、分野 `trade`、テーマ `group`、工程 `phase`、タイトル `title`、解説 `body`、参照資料名とURLの組 `refs`、質問例 `ask`、解説の区分 `kind`、分類 `level`、タグ配列 `tags` を登録します。新たな出典や分野は `build.py` の出典判定や分野一覧にも追加してください。
 2. 一度公開したIDを再利用しないでください。テーマURLはそのテーマの先頭記事のIDに対応するため、既存テーマに追加するときは先頭記事を維持してください。
