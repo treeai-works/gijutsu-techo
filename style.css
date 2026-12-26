@@ -124,3 +124,44 @@ nav .aiNav{color:#006a64}
 @media(max-width:670px){.notice-nav{grid-template-columns:1fr 1fr;gap:7px}.notice-nav a{padding:8px 11px;font-size:13px}.notice-index .area-title h2{font-size:18px}.notice-group li a{font-size:14px;gap:6px}.browse{gap:11px}.browse span{display:none}.shortcut .chip:nth-child(n+4)[aria-pressed=false]{display:none}}
 @media(max-width:380px){.browse{gap:8px}.browse a{font-size:11px}}
 @media print{.notice-nav,.notice-index .whole,.area-title a{display:none}.notice-group li{break-inside:avoid}}
+
+/* Project review and source guides */
+.resources{display:flex;align-items:center;padding-top:15px;gap:10px}
+.resources a{display:inline-flex;align-items:center;justify-content:center;gap:12px;color:var(--green);font-weight:650;background:white;border:1px solid #c9dcd7;border-radius:7px;padding:7px 15px;text-decoration:none;font-size:14px}
+.resources a:after{content:'→'}
+.resources a:first-child{background:var(--haze)}
+.resources a:hover,.work-options label:hover{background:#def0ec}
+.bookmarks,.check-tools,.check-results{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bookmarks{margin:15px 0;gap:10px 19px;font-size:14px}
+.dateline{color:var(--green);font-size:13px;font-weight:650;margin-bottom:6px}
+.work-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 15px;gap:8px;border:none;padding:0}
+.work-options legend{font-weight:650;padding:0;margin-bottom:10px}
+.work-options label{display:flex;align-items:center;gap:8px;font-size:14px;border-radius:7px;border:1px solid var(--line);padding:10px;cursor:pointer}
+.work-options label:has(:checked){background:var(--haze);border-color:var(--green);font-weight:650;color:var(--green)}
+#review input{accent-color:var(--green);flex:none;cursor:pointer;width:18px;height:18px;margin:0}
+.check-results{border-top:2px solid var(--green);justify-content:space-between;padding-top:18px}
+.check-tools .bt,.check-tools select{min-height:38px;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:8px 11px;max-width:100%;white-space:normal}
+.check-tools .bt.primary{border-color:var(--green)}
+.check-tools select{background:white}
+.check-tools button:disabled{opacity:.5;cursor:default}
+#tasks{list-style:none;padding:0;margin:0}
+#tasks li{padding:17px 0;border-top:1px solid var(--line);line-height:1.7;break-inside:avoid}
+#tasks label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+#tasks input{margin-top:3px}
+#tasks small{display:block;color:var(--green);font-size:12px;font-weight:600;margin-bottom:4px}
+#tasks strong{font-size:16px}
+#tasks li p{font-size:14px;margin:6px 0 8px 30px}
+#tasks li a{font-size:13px;margin-left:30px}
+#tasks li:has(:checked) strong{color:var(--soft);font-weight:500;text-decoration:line-through}
+@media(max-width:790px){.work-options{grid-template-columns:repeat(2,minmax(0,1fr))}.work-options label{font-size:13px;gap:6px;padding:8px}.check-tools{gap:6px}.check-tools .bt,.check-tools select{font-size:12px;padding:7px 9px}.resources{gap:6px}.resources a{padding:9px 3px;font-size:12px;flex:1;white-space:nowrap;gap:4px}.resources a:first-child{flex:1.28}}
+@media(max-width:380px){.resources a:after{display:none}.work-options label{font-size:12px;padding:7px}.check-tools .bt,.check-tools select{padding:7px}}
+@media print{.resources,.check-tools,.bookmarks,#workNote,#review .notice-tip,#tasks li a,.work-options legend,.work-options label:not(:has(:checked)){display:none!important}.work-options{display:flex;flex-wrap:wrap}.work-options label{padding:3px}#tasks li p{font-size:12px}#tasks li{padding:9px 0}}
+.amp-table{width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.6;font-size:14px;margin-top:20px;break-inside:avoid}
+.amp-table caption{text-align:left;font-weight:650;color:var(--main);margin-bottom:10px}
+.amp-table th,.amp-table td{text-align:left;vertical-align:top;border:1px solid #cbded9;padding:10px;overflow-wrap:anywhere}
+.amp-table th{color:var(--main);background:var(--haze)}
+.amp-table tr>:first-child{width:26%}
+.amp-table tr>:last-child{width:38%}
+.text .amp-note{font-size:13px;color:var(--soft);margin-top:12px}
+@media(max-width:620px){.amp-table th,.amp-table td{padding:8px 6px;font-size:13px}.amp-table tr>:first-child{width:28%}}
+

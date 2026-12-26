@@ -15,7 +15,7 @@ const normalize=t=>t.normalize('NFKC').toLowerCase()
  .replace(/(昭|平|令)(\d+)年?(?=建告|消告|国交告)/g,(_,era,y)=>({昭:'昭和',平:'平成',令:'令和'}[era]+y+'年'))
  .replace(/建告(?=第?\d)/g,'建設省告示').replace(/消告(?=第?\d)/g,'消防庁告示').replace(/国交告(?=第?\d)/g,'国土交通省告示')
  .replace(/告示\s*第\s*(?=\d)/g,'告示').replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96)).replace(/[・\s−‐ー]/g,'');
-const words=['FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
+const words=['非常電源専用受電設備 非常電源専用受変電設備','方針指針 方針・指針','ブレーカー ブレーカ 遮断器 MCCB','FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
 const recs=all('details.entry').map(el=>({el,...el.dataset,tagSet:el.dataset.tags.split(' '),text:normalize([el.dataset.trade,el.dataset.phase,el.dataset.org,el.dataset.layer,el.dataset.tags,el.dataset.level,el.dataset.id,...all('.topic,.cat,.type,.text,.refs,.ask p',el).map(a=>a.textContent)].join(' '))}));
 const input=one('#q');
 function dataSearch(text){
@@ -98,7 +98,7 @@ async function copy(v){
 const rules='技術手帳は参考資料です。記事の例と対象の条件を区別し、機種、単位、仕様や版の違いを確認してください。参照できた根拠と、資料不足で未確認の点を分け、数値や条項には出典を付けてください。読めない資料の内容は推測しないでください。';
 function request(box){
  const get=k=>one(k,box).textContent.trim();
- return '【'+get('.topic')+'】 '+get('.tags .type')+'\n'+all('.text p',box).map(el=>el.textContent.trim()).join('\n')+'\n'+get('.rule')+'\n照合依頼　'+get('.ask p')+'\n参照　'+all('.refs a',box).map(e=>e.textContent.trim()+' '+e.href).join('\n');
+ return '【'+get('.topic')+'】 '+get('.tags .type')+'\n'+all('.text p,.text tr,.text caption',box).map(el=>el.matches('tr')?all('th,td',el).map(t=>t.textContent).join(' ／ '):el.textContent.trim()).join('\n')+'\n'+get('.rule')+'\n照合依頼　'+get('.ask p')+'\n参照　'+all('.refs a',box).map(e=>e.textContent.trim()+' '+e.href).join('\n');
 }
 function getURL(btn){return new URL(btn.dataset.href,location.href).href}
 function question(btn){
@@ -169,6 +169,44 @@ if(one('#topicFind')){
    one('#aiCount').textContent=n+'テーマ';one('#aiNone').hidden=!!n;
  }
 }
+if(one('#review')){
+ const jobs=all('input[name=work]'),focus=one('#focus'),rows=all('#tasks li');
+ const url=new URL(location.href),preset=(url.searchParams.get('work')??'power').split(',');
+ jobs.forEach(job=>job.checked=preset.includes(job.value));
+ focus.value=url.searchParams.get('focus')||'';
+ if(focus.selectedIndex===-1)focus.value='';
+ let pending=[];
+ function refresh(){
+   const selected=jobs.filter(x=>x.checked).map(x=>x.value);
+   let count=0;pending=[];
+   for(const row of rows){
+     row.hidden=!row.dataset.works.split(' ').some(k=>selected.includes(k))||
+       (!!focus.value&&!row.dataset.tags.split(' ').includes(focus.value));
+     if(row.hidden)continue;
+     count++;
+     if(!one('input',row).checked)pending.push(row);
+   }
+   one('#progress').textContent=count?'確認済み '+(count-pending.length)+' / '+count+' 件':selected.length?'この観点の項目はありません。観点を変えてください。':'工事・条件を選んでください。';
+   one('#askFive').textContent='未確認の先頭'+Math.min(5,pending.length)+'件をコピー';
+   one('#askFive').hidden=pending.length<=5;
+   one('#askAll').disabled=!pending.length;
+   one('#review .printer').disabled=!count;
+   one('#workShare').disabled=!selected.length;
+   url.hash='';url.search='';url.searchParams.set('work',selected.join(','));
+   if(focus.value)url.searchParams.set('focus',focus.value);
+ }
+ function questions(n){
+   const head=rules+'\n次の項目を提示資料と照合し、該当図番・不整合・追加確認事項を簡潔に示してください。法令、採用仕様、指針、実務例は区別し、適用外のときは理由を示してください。';
+   copy(head+'\n\n'+pending.slice(0,n).map(row=>'【'+row.dataset.label+'】'+one('strong',row).textContent+'\n'+one('p',row).textContent+'\n'+one('a',row).href).join('\n\n'));
+ }
+ one('#review').addEventListener('change',refresh);
+ one('#workClear').onclick=()=>{jobs.forEach(el=>el.checked=false);focus.value='';refresh()};
+ one('#workShare').onclick=()=>copy(url.toString());
+ one('#askAll').onclick=()=>questions(pending.length);
+ one('#askFive').onclick=()=>questions(5);
+ refresh();
+}
+
 updateMarks();
 window.addEventListener('scroll',()=>{one('.toplink').hidden=window.scrollY<670},{passive:true});
 one('.toplink').onclick=()=>window.scrollTo(0,0);
