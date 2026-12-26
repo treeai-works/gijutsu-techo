@@ -212,6 +212,28 @@ if(one('#caseFilters')){
 }
 
 
+if(one('.airdesk')){
+ const url=one('.airdesk').dataset.url, rows=all('.airrow'),step=5;
+ const ask=one('.airrequest p').textContent;
+ const guide=all('.airguide p,.airscope').map(e=>e.textContent).join('\n');
+ function packet(items){
+   return [one('h1').textContent+'　'+one('.airtitle h2').textContent+'　対象'+items.length+'件',guide,...items.map(el=>[one('.airline',el).textContent.replace('★','　★'),one('h3',el).textContent,one('p',el).textContent,one('.airout',el).textContent].join('\n')),'参照元　'+url].join('\n\n')
+ }
+ one('#airAsk').onclick=()=>copy(url+'\nこのページの'+one('.airtitle h2').textContent+'を参照。'+ask.replace('下記の項目','掲載項目')+' 番号別に根拠と差分を示し、読めない箇所は未確認に。長いときは5件ずつ、次の番号を残してください。URLを開けない場合は本文の提示を依頼してください。');
+ one('#airCopy').onclick=()=>copy(packet(rows));
+ let start=0;
+ function showBatch(){
+   const end=Math.min(start+step,rows.length);
+   one('#airPrev').disabled=start===0;
+   one('#airNext').disabled=end===rows.length;
+   one('#airBatch').textContent=(start+1)+'〜'+end+'件目をコピー';
+ }
+ one('#airPrev').onclick=()=>{start=Math.max(0,start-step);showBatch()};
+ one('#airNext').onclick=()=>{if(start+step<rows.length)start+=step;showBatch()};
+ one('#airBatch').onclick=()=>copy(packet(rows.slice(start,start+step)));
+ showBatch()
+}
+
 if(one('#review')){
  const jobs=all('input[name=work]'),focus=one('#focus'),rows=all('#tasks li');
  const url=new URL(location.href),preset=(url.searchParams.get('work')??'power').split(',');

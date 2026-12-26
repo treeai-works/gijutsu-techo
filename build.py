@@ -58,15 +58,15 @@ def htmlpage(content,port=False,title='',prefix='',index=False,ai=False):
     nav=f'<header><div class="top wrap"><a class="brand" href="{base}#all">{logo}技術手帳</a><nav aria-label="メイン"><a class="{"current" if index else ""}" href="{base}#all">記事一覧</a><a href="{base}#themes">テーマ別</a><a class="aiNav {'current' if ai else ''}" href="{aiurl}">AIと使う</a><a href="{base}#sources">資料<span class="long">一覧</span></a><a href="{base}#about"><span class="long">サイト</span>案内</a></nav><a href="{base}#saved" class="bt" id="saved" aria-label="しおりを開く">{i("pin")}<span class="saveword">しおり</span><span class="pinNum">0</span></a></div></header>'
     fulltitle=esc(title)+' ｜ 技術手帳' if title else '技術手帳 ｜ 基礎から細則まで、技術者のための知識集'
     description=(esc(title)+'。' if title else '')+'技術手帳は電気や建築、設備、情報技術の基礎と実務を解説する個人サイト。テーマのURLをAIに渡して、原典と適用条件を確認できます。'
-    style='<style>'+css+'</style>' if port else f'<link href="{prefix}style.css?v=07" rel="stylesheet">'
-    script='<script>'+js+'</script>' if port else f'<script src="{prefix}app.js?v=07"></script>'
+    style='<style>'+css+'</style>' if port else f'<link href="{prefix}style.css?v=08" rel="stylesheet">'
+    script='<script>'+js+'</script>' if port else f'<script src="{prefix}app.js?v=08"></script>'
     return f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#09383c"><meta name="description" content="{description}">
 <title>{fulltitle}</title>{style}</head>
 <body data-build="{'offline' if port else 'pages'}">{nav}
 {content}
-<footer><div class="wrap"><span>技術手帳　／　非公式の個人制作資料・試作版<br>公開資料を基に生成AIで作成。適用条件は原典や個別の仕様でご確認ください。</span><span><span lang="en">TreeAI Works</span><br>編集日　2026.12.26</span></div></footer>
+<footer><div class="wrap"><span>技術手帳　／　非公式の個人制作資料・試作版<br>公開資料を基に生成AIで作成。適用条件は原典や個別の仕様でご確認ください。</span><span><span lang="en">TreeAI Works</span><br>編集日　2026.12.27</span></div></footer>
 <button type="button" class="toplink" hidden aria-label="先頭に戻る">{i('down')}</button>
 <div role="status" id="toast" hidden></div><dialog><b>AIに渡す内容・参照情報</b><p>自動コピーが使えないため、下の文章を選択してコピーしてください。</p><textarea aria-label="コピーする内容" readonly></textarea><button class="bt">閉じる</button></dialog>
 {script}</body></html>'''
@@ -134,6 +134,9 @@ def inner(x,stand=False,port=False):
         for k in spec_pairs[ident]:
             target=by_id[k]
             more+=f'<a href="{prefix}n/{k}.html">併読　{esc(target["group"].split("｜")[0])}　{esc(target["title"])} →</a>'
+        if ident in air_associations:
+            point=air_associations[ident]
+            more+=f'<a href="{prefix}ghp/{point[0].lower()}/#{point}">GHPの設計照合　{point}　{esc(air_rows[point]["title"])} →</a>'
         if ident in fire_links:more+=f'<a href="{prefix}fire/#{fire_links[ident]}">消防審査の索引へ →</a>'
         if shelf:more+=f'<a href="{prefix}guides/#{shelf}">方針・指針の索引へ →</a>'
         if ident=='r10':more+=f'<a href="{prefix}t/t01.html">共用変圧器の1.5倍・2.14倍と計算例 →</a>'
@@ -183,7 +186,7 @@ about='''<section id="about" class="extra panel" hidden><a class="back" href="#a
 <p>自治体の監査、会計検査院の検査報告、関係機関の事故資料から論点を選び、事例と当サイトの確認例を分けて紹介しています。件数は記事数です。発生頻度や違反の多さを示す統計ではありません。過去の積算・契約条件や事故の対策例を現在の一律の義務として扱わないでください。</p>
 <h2>編集と情報の取り扱い</h2><p>公開資料を基に生成AIで編集した非公式の試作版です。専門家による全記事の査読は未実施です。数値や条件は原典を参照し、安全に関する判断は有資格者や設備の管理者と行ってください。</p>
 <p>サイトからAIへの自動送信や資料のアップロードは行いません。しおりは記事番号だけをブラウザに保存し、検索はページ内で行います。保存できない場合、しおりは画面を閉じると消えます。アクセス解析・広告はありません。配信元やリンク先のアクセス記録は各サービスの方針によります。業務で使うときは所属先の規程を確認し、非公開情報や個人情報は入力しないでください。</p>
-<p class="legal">技術手帳　試作版 0.7　／　編集日 2026年12月26日</p></section>'''
+<p class="legal">技術手帳　試作版 0.8　／　編集日 2026年12月27日</p></section>'''
 def members(group):return [x for x in data if x['group']==group]
 def sharebar(href,subject):
     return f'''<div class="sharebar"><button class="bt primary copyUrl" data-href="{href}">{i('link')}AIに渡すURLをコピー</button><button class="bt copyQuestion" data-href="{href}" data-subject="{esc(subject)}">{i('ask')}URLと質問をコピー</button></div>'''
@@ -228,6 +231,9 @@ def notice_page():
     return htmlpage(content,title='告示索引　受変電・空調・配線配管・構内電路',prefix='../')
 
 
+def air_entry(prefix='',port=False):
+    if port:return ''
+    return f'<a class="airentry" href="{prefix}ghp/"><span>設計者向け</span>GHP空調更新の設計照合　10・31・110件 →</a>'
 def ai_page(port=False):
     # All destinations and their subjects are in the initial document, without client-side routing.
     directory=[]
@@ -251,7 +257,7 @@ def ai_page(port=False):
         links=f'''<p class="index-links"><a href="../review/">工事別チェック</a>　<a href="../guides/">方針・指針</a>　<a href="../llms.txt">テキスト版のテーマ索引</a>　<a href="../index.html#about">編集方針</a></p>'''
     how='''<div class="sample"><strong>質問の例</strong><p>このページを読んで、GHPの室内機の台数だけで判断すると見落とす条件を、出典と一緒に教えて。機種固有の条件も明記して。</p></div>''' if not port else ''
     return f'''{start}<a class="back" href="{back}">← 記事一覧</a><div class="kicker">{i('spark')} AI GUIDE</div><h1>技術手帳をAIと使う</h1><p>{note}</p>
-{how}<p><a href="{"#tag-標準仕様書" if port else "../specs/"}">標準仕様書を探す →</a>　<a href="{"#tag-告示" if port else "../notices/"}">告示の関連記事を探す →</a>　<a href="{"#tag-方針指針" if port else "../guides/"}">方針・指針を探す →</a>　<a href="{"#tag-東京消防庁" if port else "../fire/"}">消防審査の索引 →</a>　<a href="{"#tag-工事監査" if port else "../cases/"}">監査と事故から学ぶ →</a></p><p class="ai-note">URLを読めない場合はテーマを開き、「本文と質問をまとめてコピー」を使えます。参照できる範囲はAIの環境によります。回答は原典で確認してください。</p>
+{air_entry('../',port)}{how}<p><a href="{"#tag-標準仕様書" if port else "../specs/"}">標準仕様書を探す →</a>　<a href="{"#tag-告示" if port else "../notices/"}">告示の関連記事を探す →</a>　<a href="{"#tag-方針指針" if port else "../guides/"}">方針・指針を探す →</a>　<a href="{"#tag-東京消防庁" if port else "../fire/"}">消防審査の索引 →</a>　<a href="{"#tag-工事監査" if port else "../cases/"}">監査と事故から学ぶ →</a></p><p class="ai-note">URLを読めない場合はテーマを開き、「本文と質問をまとめてコピー」を使えます。参照できる範囲はAIの環境によります。回答は原典で確認してください。</p>
 <div class="ai-find"><label class="search">{i('search')}<input id="topicFind" type="search" aria-label="テーマを検索" placeholder="テーマ、告示番号、タグで検索" maxlength="100"></label><b id="aiCount" aria-live="polite">{len(groups)}テーマ</b></div>
 <p id="aiNone" hidden>一致するテーマがありません。検索語を減らしてみてください。</p>
 {''.join(directory)}{links}{end}'''
@@ -289,7 +295,7 @@ def home(port):
 <a class="ai-cta" href="{aiurl}">{i('spark')}{aihelp} <span>→</span></a>
 <form class="lookup" role="search"><label class="search">{i("search")}<input type="search" id="q" placeholder="キーワード、タグ、記事番号で検索" aria-label="記事を検索" autocomplete="off" maxlength="120"><kbd>/</kbd></label>
 <div class="keyword browse"><a class="notice-go" href="{noticeurl}">告示{"記事" if port else "索引"}<span aria-hidden="true"> ↗</span></a>{qs}</div></form></div></section>
-{resources}<div class="wrap layout"><aside><h2 class="aside-title">{i("folder")}分野で探す</h2><div class="trades">{sidebar}</div>
+{resources}{"<div class='wrap'>"+air_entry()+"</div>" if not port else ""}<div class="wrap layout"><aside><h2 class="aside-title">{i("folder")}分野で探す</h2><div class="trades">{sidebar}</div>
 <div class="sidefoot"><b>資料の読み方</b>原典の版や対象機種、採用されている仕様を確認してください。<p style="margin-top:10px"><a href="#sources">参照資料を見る →</a></p></div></aside>
 <section id="list"><div class="bar"><div class="hflex"><h2 id="title">記事一覧</h2><span class="count" id="count" aria-live="polite">{len(data)} 件</span></div>
 <div class="filters"><select id="trade-m" aria-label="分野">{options(trades)}</select><select id="phase" aria-label="工程"><option value="">全工程</option>{options(['設計','積算','施工','検査','保全'])}</select><select id="org" aria-label="出典"><option value="">全出典</option>{options(list(dict.fromkeys(origin(u) for x in data for l,u in x['refs'])))}</select><button class="bt printer" id="print" title="表示中の全記事を印刷" aria-label="印刷">{i("print")}<span class="mobileHide">印刷</span></button></div></div>
@@ -606,7 +612,7 @@ def review_page():
 <p>{esc(x['ask'])}</p><a href="../n/{ident}.html" target="_blank" rel="noopener noreferrer">解説と出典を開く {i("go")}</a></li>''')
     content=f'''<main class="wrap page"><div class="panel notice-index" id="review">
 <a class="back" href="../index.html#all">← 記事一覧</a><div class="kicker">CHECKLIST　/　設計・施工</div>
-<h1>工事別チェック</h1><p>条件を組み合わせて、関連する図面や数量表の確認項目を選びます。同じ項目は一度だけ表示します。</p>
+<h1>工事別チェック</h1>{air_entry('../')}<p>条件を組み合わせて、関連する図面や数量表の確認項目を選びます。同じ項目は一度だけ表示します。</p>
 <noscript>自動で絞り込むにはJavaScriptを有効にしてください。下に全項目を掲載しています。</noscript>
 <fieldset class="work-options"><legend>該当する工事・条件を選択</legend>{"".join(options[:len(worksets)])}</fieldset>
 <fieldset class="work-options"><legend>標準仕様書から選ぶ</legend>{"".join(options[-len(spec_sets):])}</fieldset>
@@ -621,6 +627,104 @@ def review_page():
 <ul id="tasks">{''.join(lines)}</ul><div class="bookmarks"><a href="#review">条件を変更 ↑</a><a href="../cases/">監査・事故の索引</a><a href="../fire/">消防審査の索引</a><a href="../guides/">方針・指針</a><a href="../index.html#tag-工種間調整">工種間調整の全記事</a></div>
 </div></main>'''
     return htmlpage(content,title='工事別チェック　図面と数量の照合',prefix='../')
+
+# Design coordination sheets share a single editorial source across HTML, plain text and clipboard.
+air=json.loads(read('ghp.json'))
+air_rows={x['id']:x for x in air['items']}
+air_refs=air['sources']
+air_groups=air['chapters']
+air_fast=[k for k,x in air_rows.items() if x['priority']==1]
+air_early=[k for k,x in air_rows.items() if x['priority']<=2]
+assert air_fast=='B03 C01 C02 C03 C04 C05 D06 G02 G04 K01'.split()
+assert len(air_early)==31 and len(air_rows)==len(air['items'])==110
+assert list(air_rows)==[f'{ch}{n:02}' for ch,count in zip('ABCDEFGHIJKL',[6,9,9,12,7,9,12,9,12,6,14,5]) for n in range(1,count+1)]
+air_associations={}
+for key,x in air_rows.items():
+    assert x['priority'] in (1,2,3) and x['title'] and x['output'] and x['check']
+    assert all(air_refs[r][1].startswith('https://') for r in x['sources'])
+    for a in x['related']:
+        assert a in by_id
+        air_associations.setdefault(a,key)
+air_modes={'':('最優先10件',air_fast),'priority/':('優先31件',air_early),'all/':('全110件',list(air_rows))}
+for letter,label in air_groups.items():
+    air_modes[letter.lower()+'/']=(letter+'　'+label,[k for k in air_rows if k.startswith(letter)])
+air_request='設計担当として、下記の項目を手元の機械図・電気図・計算書・積算資料で照合してください。要約だけで終えず、修正する図番と内訳行、設計案、他分野と詰める条件を具体的に示してください。'
+air_rules=[
+'利用が許可された資料だけを参照し、原本は編集しない。ファイル名・版・読めた図番とPDFページ、シート・範囲、不足と判読不能箇所を示す。図面の選択印・線種・桁・単位を確認し、画像からの推測や未読範囲の判定はしない。',
+'出力は「番号｜判定｜棟・階・室・機器・回路｜根拠の図番・位置と比較先の図番／内訳行｜現状→修正案・差分｜影響｜反映先・協議先」。判定は整合／不一致／要照会／未確認／対象外。整合には根拠、対象外には理由を付け、資料不足は未確認とする。',
+'不明な単価・距離・需要率は補わない。計算には出典・入力値・式・単位を添える。法令、技術基準の適合例、採用仕様、機種条件、設計提案を分ける。適用版・地域・条項・特記を確認し、未確認の根拠は保留する。',
+'設計で確定すべき仕様・費用と施工時に調整できる点を分ける。時間が限られたら重大な不一致を先に出し、未処理番号と次の開始点を残す。続きは変更分と未確認分から。部分確認だけで設計全体の成立を判断しない。']
+air_tables=[
+'機器・回路表　棟階室＋機器番号＋枝番で1台1行。新旧区分、機械図、冷媒系統、電源仕様、盤・回路、線種・長さ、機側開閉器、接地、制御先、工事区分と内訳行を対応付ける。共用回路は回路番号でまとめる。',
+'電源経路表　単線結線図の電源から負荷まで1区間1行。相線式、電圧、電流、遮断器、補正後許容電流、電圧降下、短絡電流と余裕を記す。',
+'数量差分表　工種・棟階・施工区分・品名・規格・単位ごとに「図面再拾い／設計拾い／内訳／見積」の4列と差を記入。機器・回路・費目を双方向に照合する。',
+'全体を確認した段階で、受電余力、室内外の給電、換気・安全連動、費用計上の4点を成立／不成立／保留に分ける。修正した図書は変更先まで再照合する。']
+air_scope='★は設計上の優先度を示し、法的義務の有無は個別に判断する。各項目は該当する方式・用途に限って使う。都電・都機は東京都の電気設備工事・機械設備工事標準仕様書（令和8年版）。採用版・特記と所管を確認する。'
+def air_page(mode,label,keys):
+    prefix='../../' if mode else '../'
+    dest=out/'ghp'/mode
+    dest.mkdir(parents=True,exist_ok=True)
+    url=site+'ghp/'+mode
+    homeurl=prefix+'ghp/'
+    h='GHP空調更新の設計照合'
+    full=h+'　'+label
+    if len(mode)==2:full+=f'（{len(keys)}件）'
+    nav='';chapnav=''
+    for way,(name,ids) in air_modes.items():
+        active=' aria-current="page"' if way==mode else ''
+        target=homeurl+way
+        if len(way)!=2:
+            nav+=f'<a href="{target}"{active}>{esc(name)}</a>'
+        else:
+            ch=way[0].upper()
+            chapnav+=f'<a href="{target}"{active}><b>{ch}</b>{esc(air_groups[ch])}<small>{len(ids)}</small></a>'
+    text=[full,url,'',air_request,air_scope,*air_rules,'',*air_tables,'']
+    fragments=[]
+    used={}
+    last=None
+    for k in keys:
+        x=air_rows[k]
+        ch=k[0]
+        if last!=ch and len(keys)>10:
+            fragments.append(f'<h2 class="airsection">{ch}　{esc(air_groups[ch])}</h2>')
+            text.append(ch+'　'+air_groups[ch])
+        last=ch
+        marks=['','★ 最優先','★ 優先',''][x['priority']]
+        links=[]
+        for r in x['sources']:
+            name,href=air_refs[r]
+            used[r]=name+'　'+href
+            links.append(anchor(href,'原典　'+name))
+        for a in x['related']:
+            links.append(f'<a href="{prefix}n/{a}.html">解説　{esc(by_id[a]["title"])}</a>')
+        info='<details class="airsources"><summary>参照資料・関連解説</summary>'+''.join(links)+'</details>' if links else ''
+        badge=f'<span>{marks}</span>' if marks else ''
+        text.extend([k+'　'+(marks+'　' if marks else '')+x['title'],x['check'],'反映先例　'+x['output'],''])
+        fragments.append(f'''<article class="airrow" id="{k}"><div class="airline"><a href="#{k}" aria-label="{k}へのリンク">{k}</a>{badge}</div>
+<h3>{esc(x['title'])}</h3><p>{esc(x['check'])}</p><div class="airout"><b>反映先例</b>　{esc(x["output"])}</div>{info}</article>''')
+    if used:text.extend(['参照資料（項目別の対応はウェブ版）',*used.values()])
+    write(dest/'check.txt','\n'.join(text).rstrip()+'\n')
+    def paras(ss):return ''.join('<p>'+esc(s)+'</p>' for s in ss)
+    content=f'''<main class="wrap airpage">
+<div class="airintro">
+<a href="{prefix}review/" class="back">← 工事別チェック</a>
+<div class="airk">設計者向け　／　電気・機械・積算</div>
+<h1>{h}</h1>
+<p>ガスヒートポンプ（GHP）の更新設計で、機械図・電気図・計算書と積算を突き合わせます。全110件のうち優先は31件。まず10件で、設計変更につながる疑問を拾います。</p>
+<div class="airnav">{nav}<a href="#chapters">章別に選ぶ ↓</a></div>
+</div>
+<section class="airdesk" data-url="{url}"><div class="airtitle"><h2>{esc(label)}</h2><span>このページは{len(keys)}件</span></div>
+<div class="airtools"><button class="bt primary" id="airAsk">{i("link")}URLと依頼文をコピー</button><button class="bt" id="airCopy">本文と依頼文をコピー</button><a class="bt" href="check.txt">テキスト版</a><button class="bt printer">印刷</button></div>
+<div class="airtools airpart"><span>5件ずつ渡す</span><button class="bt" id="airPrev" disabled>前へ</button><button class="bt" id="airBatch" aria-live="polite">先頭をコピー</button><button class="bt" id="airNext" disabled>次へ</button></div>
+<details class="airguide"><summary>AIへの依頼文・照合表の作り方</summary><div class="airrequest">{paras([air_request,*air_rules])}</div><h3>必要な表と最終判定</h3>{paras(air_tables)}</details>
+<p class="airscope">{esc(air_scope)}</p></section>
+<div class="airlist">{''.join(fragments)}</div>
+<section class="airchap" id="chapters"><h2>章別に選ぶ</h2><p>各章は単独で開けます。数字は項目数です。</p><div>{chapnav}</div></section>
+<div class="airnav">{nav}</div>
+<p class="airfoot">技術手帳の設計照合例です。適用条件は原典・設計条件と照合してください。<a href="{prefix}specs/">標準仕様書の索引</a>　<a href="{prefix}ai/">AIと使う</a></p></main>'''
+    write(dest/'index.html',htmlpage(content,title=full,prefix=prefix))
+for way,(name,ids) in air_modes.items():air_page(way,name,ids)
+
 
 for f in (out/'t').glob('*.html'):
  if f.stem not in topics.values():raise ValueError(f'旧テーマページを確認してください {f}')
@@ -637,7 +741,7 @@ write(out/'fire'/'index.html',fire_page())
 write(out/'cases'/'index.html',case_page())
 write(out/'specs'/'index.html',spec_index())
 write(out/'ai'/'index.html',htmlpage(ai_page(),title='AIと使う',prefix='../',ai=True))
-lines=['# 技術手帳','','> 技術の基礎や仕様の細則を具体例と出典で解説する非公式の個人サイト。','', 'テーマのページに記事の全文と参照資料があります。法令・契約条件・製品例は適用範囲が異なります。','', f'- [標準仕様書から探す]({site}specs/)',f'- [方針・指針と設計基準]({site}guides/)　建築設備設計基準、東京都、東京消防庁、国の指針と改定履歴。',f'- [工事監査・会計検査・事故事例]({site}cases/)　公表された経緯と技術手帳の確認例を分けて掲載しています。当時の適用条件や推定原因を他の案件にそのまま当てはめないでください。',f'- [消防審査の索引]({site}fire/)　東京消防庁の予防事務審査・検査基準。Ⅰは2026-07-13、Ⅱ・Ⅲは2026-03-16現在。管轄と適用時点を確認し、◆印の行政指導を法令上の義務と区別してください。',f'- [工事別チェック]({site}review/)　条件別の照合項目、解説へのリンク。', f'- [告示索引]({site}notices/)　告示番号・発出元・分野から各記事と参照先を探せます。','', '## テーマ別の本文と出典','']
+lines=['# 技術手帳','','> 技術の基礎や仕様の細則を具体例と出典で解説する非公式の個人サイト。','', 'テーマのページに記事の全文と参照資料があります。法令・契約条件・製品例は適用範囲が異なります。','', f'- [GHP空調更新の設計照合・最優先10件]({site}ghp/)　設計者向け。機械図と電気図・計算書・積算の相互照合。', f'- [優先31件]({site}ghp/priority/) ／ [全110件]({site}ghp/all/) ／ [テキスト版]({site}ghp/all/check.txt)', f'- [標準仕様書から探す]({site}specs/)',f'- [方針・指針と設計基準]({site}guides/)　建築設備設計基準、東京都、東京消防庁、国の指針と改定履歴。',f'- [工事監査・会計検査・事故事例]({site}cases/)　公表された経緯と技術手帳の確認例を分けて掲載しています。当時の適用条件や推定原因を他の案件にそのまま当てはめないでください。',f'- [消防審査の索引]({site}fire/)　東京消防庁の予防事務審査・検査基準。Ⅰは2026-07-13、Ⅱ・Ⅲは2026-03-16現在。管轄と適用時点を確認し、◆印の行政指導を法令上の義務と区別してください。',f'- [工事別チェック]({site}review/)　条件別の照合項目、解説へのリンク。', f'- [告示索引]({site}notices/)　告示番号・発出元・分野から各記事と参照先を探せます。','', '## テーマ別の本文と出典','']
 for g in groups:
     ids='、'.join(dict.fromkeys(n for x in members(g) for n in notice_numbers(x)))
     lines.append(f'- [{g}]({site}t/{topics[g]}.html) — '+ ' ／ '.join(x['title'] for x in members(g))+('　【'+ids+'】' if ids else ''))
