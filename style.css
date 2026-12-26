@@ -97,3 +97,30 @@ nav .aiNav{color:#006a64}
  .tabs{gap:12px}.keyword{gap:8px}.top .bt{gap:3px}
 }
 @media print{.tagrow,.tagpanel,.ai-find,.sharebar{display:none!important}}
+
+/* Direct links to subject tags and the notice index */
+.browse{gap:clamp(10px,1.3vw,18px)}
+.browse a{color:#edf9f9;text-decoration:none;border-bottom:1px dotted #b0c8c7;line-height:1.7}
+.browse .notice-go,.browse .notice-go span,.browse a:hover{color:#ffd28a;font-weight:650}
+.notice-index{max-width:850px}
+.notice-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.notice-nav a{background:var(--haze);border-radius:8px;display:flex;justify-content:space-between;align-items:center;padding:9px 14px;text-decoration:none;color:var(--green);font-weight:600;font-size:14px}
+.notice-nav b{font-size:12px;font-variant-numeric:tabular-nums}
+.notice-nav a:hover{background:#d7eeea}
+.notice-index .notice-tip{font-size:13px;color:var(--soft);margin:13px 0 20px;line-height:1.8}
+.notice-index .area-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--green);padding:9px 0;margin-top:26px}
+.notice-index .area-title h2{font-size:21px;margin:0;color:var(--main)}
+.area-title a,.notice-index .whole{font-size:13px;font-weight:600;text-decoration:none}
+.notice-group{padding:19px 0;border-bottom:1px solid var(--line)}
+.notice-group h3{font-size:18px;color:var(--main);line-height:1.65;margin-bottom:7px}
+.notice-refs{display:flex;flex-wrap:wrap;gap:5px}
+.notice-refs span{font-size:12px;background:#f2f5f3;color:#405757;border-radius:5px;padding:2px 7px}
+.notice-group ul{padding:0;margin:12px 0 8px;list-style:none}
+.notice-group li{margin:0}
+.notice-group li a{display:flex;align-items:baseline;gap:10px;font-size:15px;line-height:1.7;text-decoration:none;padding:7px 0;color:var(--main)}
+.notice-index a:hover{text-decoration:underline;color:var(--green)}
+.notice-group li small{font-size:12px;font-weight:650;min-width:27px;color:var(--green);font-variant-numeric:tabular-nums}
+.notice-index .whole{display:inline-block;margin-top:7px}
+@media(max-width:670px){.notice-nav{grid-template-columns:1fr 1fr;gap:7px}.notice-nav a{padding:8px 11px;font-size:13px}.notice-index .area-title h2{font-size:18px}.notice-group li a{font-size:14px;gap:6px}.browse{gap:11px}.browse span{display:none}.shortcut .chip:nth-child(n+4)[aria-pressed=false]{display:none}}
+@media(max-width:380px){.browse{gap:8px}.browse a{font-size:11px}}
+@media print{.notice-nav,.notice-index .whole,.area-title a{display:none}.notice-group li{break-inside:avoid}}

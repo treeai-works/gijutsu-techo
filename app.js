@@ -11,8 +11,11 @@ function updateMarks(){
  one('.pinNum').textContent=marks.size;
  one('#saved').classList.toggle('active',onlyPins&&!one('#catalog')?.hidden);
 }
-const normalize=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96)).replace(/[・\s−‐ー]/g,'');
-const words=['サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
+const normalize=t=>t.normalize('NFKC').toLowerCase()
+ .replace(/(昭|平|令)(\d+)年?(?=建告|消告|国交告)/g,(_,era,y)=>({昭:'昭和',平:'平成',令:'令和'}[era]+y+'年'))
+ .replace(/建告(?=第?\d)/g,'建設省告示').replace(/消告(?=第?\d)/g,'消防庁告示').replace(/国交告(?=第?\d)/g,'国土交通省告示')
+ .replace(/告示\s*第\s*(?=\d)/g,'告示').replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96)).replace(/[・\s−‐ー]/g,'');
+const words=['FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
 const recs=all('details.entry').map(el=>({el,...el.dataset,tagSet:el.dataset.tags.split(' '),text:normalize([el.dataset.trade,el.dataset.phase,el.dataset.org,el.dataset.layer,el.dataset.tags,el.dataset.level,el.dataset.id,...all('.topic,.cat,.type,.text,.refs,.ask p',el).map(a=>a.textContent)].join(' '))}));
 const input=one('#q');
 function dataSearch(text){
@@ -43,7 +46,7 @@ function render(){
  all('[data-level-btn]').forEach(el=>{el.classList.toggle('active',el.dataset.levelBtn===level);el.setAttribute('aria-pressed',el.dataset.levelBtn===level)});
  one('.shortcut').replaceChildren();
  const selected=[...tags];
- for(const t of (selected.length?selected:['公共工事','コンサル向け','情報技術'])){
+ for(const t of (selected.length?selected:['告示','公共工事','コンサル向け','情報技術'])){
    const el=document.createElement('button');el.className='chip';el.dataset.tag=t;el.textContent='#'+t+(tags.has(t)?' ×':'');one('.shortcut').append(el);
  }
  if(layer){const el=document.createElement('button');el.className='chip';el.id='unlayer';el.textContent=layer+' ×';one('.shortcut').append(el)}
@@ -143,6 +146,20 @@ if(main){
  one('form.lookup').onsubmit=e=>{e.preventDefault();render();input.blur();jump()};
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&!e.ctrlKey&&!e.metaKey&&!one('#catalog').hidden){e.preventDefault();input.focus();input.select()}});
  window.addEventListener('hashchange',hashIndex);hashIndex();
+}
+if(one('#noticeFind')){
+ const areas=all('.notice-area'), nav=all('.notice-nav a');
+ const rows=all('.notice-group li').map(el=>({el,text:normalize(el.textContent+' '+el.dataset.terms),tagSet:el.dataset.terms.split(' ')}));
+ one('#noticeFind').oninput=e=>{
+   const terms=dataSearch(e.target.value);let count=0;
+   for(const row of rows){row.el.hidden=!hit(terms,row);if(!row.el.hidden)count++}
+   all('.notice-group').forEach(g=>g.hidden=!one('li:not([hidden])',g));
+   areas.forEach((area,i)=>{
+     const n=all('li:not([hidden])',area).length;
+     area.hidden=nav[i].hidden=!n;one('b',nav[i]).textContent=n;
+   });
+   one('#noticeCount').textContent=count+' 件';one('#noticeNone').hidden=!!count;
+ };
 }
 if(one('#topicFind')){
  const groups=all('.ai-entry').map(el=>({el,text:normalize(el.textContent+' '+el.dataset.terms),tagSet:el.dataset.terms.split(' ')}));
