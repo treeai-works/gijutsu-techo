@@ -8,6 +8,9 @@
 
 ## 調べる
 
+- [標準仕様書から探す](https://treeai-works.github.io/gijutsu-techo/specs/)では、東京都の電気・機械（令和8年4月版）、国の公共建築工事標準仕様書の電気・機械・建築（令和7年版）を切り替え、条項や設備名で検索できます。国の機械は11月5日修補版を使用しています。採用図書と特記を優先し、改修工事では該当する仕様書から適用・準用の範囲を確認してください。
+- [都の空調更新](https://treeai-works.github.io/gijutsu-techo/review/?work=spec-tokyo-air)と[国の空調・換気](https://treeai-works.github.io/gijutsu-techo/review/?work=spec-gov-air)は別々に選べます。事例索引と標準仕様書索引で共有用の検索URLを作る場合は、検索語が含まれます。
+
 - [監査と事故から学ぶ](https://treeai-works.github.io/gijutsu-techo/cases/)で、工事監査・会計検査・事故の別、工程、公表元から事例を絞り込めます。公表された経緯と技術手帳の確認例を区別し、個別の監査意見、過去の積算基準、推定原因を別の工事にそのまま当てはめないでください。
 - 事例に基づく工事別チェックは[学校の空調更新](https://treeai-works.github.io/gijutsu-techo/review/?work=cases-hvac)、[受変電更新と停電](https://treeai-works.github.io/gijutsu-techo/review/?work=cases-power)、[積算・見積査定](https://treeai-works.github.io/gijutsu-techo/review/?work=audit-cost)から始められます。
 
@@ -27,12 +30,14 @@
 
 ## 記事の追加と公開
 
+標準仕様書の追加原稿は specs.json です。都電気は pe、都機械は pm、国電気は ne、国機械は nm、国建築は na で始まる記事番号を使います。出典に編・条項・PDF上のページを記載し、工事別チェックの spec_sets も更新します。条文の要点と照合のポイントは改行で分けます。
+
 監査と事故の追加原稿は cases.json です。本文は公表された事例と編集上の確認例の2段落を改行で分け、個別の参照先とページ・項番を添えます。新規テーマは build.py の case_sections に、確認項目は case_sets に登録してください。関連する解説テーマがある場合は case_topics に先頭記事のIDを指定します。
 
 1. 原稿は `articles.json` と消防審査の追加記事用の `fire.json` にあります。消防審査の新しいテーマには、先頭記事のIDを `build.py` の `fire_areas` に登録してください。固定の `id`、分野 `trade`、テーマ `group`、工程 `phase`、タイトル `title`、解説 `body`、参照資料名とURLの組 `refs`、質問例 `ask`、解説の区分 `kind`、分類 `level`、タグ配列 `tags` を登録します。新たな出典や分野は `build.py` の出典判定や分野一覧にも追加してください。
 2. 一度公開したIDを再利用しないでください。テーマURLはそのテーマの先頭記事のIDに対応するため、既存テーマに追加するときは先頭記事を維持してください。
 3. Python 3.11以降で `python3 build.py` を実行します。標準ライブラリのみで公開用の `docs` と単体版 `GijutsuTecho.html` を生成します。単体版では外部のページURLを共有する代わりに本文をコピーできます。
-4. `docs/index.html` がトップ、`docs/n/` が個別記事、`docs/t/` がテーマ別本文、`docs/notices/` が告示索引、`docs/guides/` が方針・指針、`docs/review/` が工事別チェック、`docs/ai/` がAI向けの案内と索引です。配信先を変更するときは `build.py` の `site` とこの案内のリンクを変更し、再生成してください。
+4. `docs/index.html` がトップ、`docs/n/` が個別記事、`docs/t/` がテーマ別本文、`docs/notices/` が告示索引、`docs/specs/` が標準仕様書索引、`docs/guides/` が方針・指針、`docs/review/` が工事別チェック、`docs/ai/` がAI向けの案内と索引です。配信先を変更するときは `build.py` の `site` とこの案内のリンクを変更し、再生成してください。
 5. 初回はリポジトリの「Settings → Pages → Build and deployment」で「Source」に「GitHub Actions」を選択します。`main` の更新時に `.github/workflows/pages.yml` がサイトを再生成し、`docs/` の中身だけを GitHub Pages に公開します。「Actions」から `main` を指定して再実行することもできます。生成したファイルはリポジトリに含めません。
 6. 公開前に記事・索引・共有用URLのリンク切れや誤りがないか確認してください。公開用のファイルや変更履歴に個人情報や認証情報を含めないよう、原稿と生成結果に加え、コミットの作成者名・メールアドレスも確認してください。メールアドレスの公開を避けるには、GitHub が提供する `noreply` アドレスを使用します。
 

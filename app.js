@@ -15,7 +15,7 @@ const normalize=t=>t.normalize('NFKC').toLowerCase()
  .replace(/(昭|平|令)(\d+)年?(?=建告|消告|国交告)/g,(_,era,y)=>({昭:'昭和',平:'平成',令:'令和'}[era]+y+'年'))
  .replace(/建告(?=第?\d)/g,'建設省告示').replace(/消告(?=第?\d)/g,'消防庁告示').replace(/国交告(?=第?\d)/g,'国土交通省告示')
  .replace(/告示\s*第\s*(?=\d)/g,'告示').replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96)).replace(/[・\s−‐ー]/g,'');
-const words=['工事事故 事故事例','工事監査 監査事例','会計検査院 会計検査','仮設電気 仮設電源 仮設電力','酸欠 酸素欠乏','あと施工アンカー 後施工アンカー','吹出し口 吹出口 吹き出し口','吸込口 吸込み口 吸い込み口','スプリンクラー SP','自動火災報知設備 自火報 火報','排煙機 排煙ファン','非常放送 放送設備','漏えい同軸ケーブル 漏洩同軸ケーブル LCX','予防事務審査基準 予防事務審査・検査基準','非常電源専用受電設備 非常電源専用受変電設備','方針指針 方針・指針','ブレーカー ブレーカ 遮断器 MCCB','FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
+const words=['吊りボルト つりボルト 吊ボルト','天井吊形 天井吊り形 天井吊り','ダイアル温度計 ダイヤル温度計','あと施工アンカー 後施工アンカー','都電気 東京都電気設備工事標準仕様書','都機械 東京都機械設備工事標準仕様書','つり 吊り','はつり 斫り','隠ぺい 隠蔽','附属 付属','附属盤 付属盤','振れ止め ふれ止め','ケーブルラック ラック','パルスウェート パルスウェイト','工事事故 事故事例','工事監査 監査事例','会計検査院 会計検査','仮設電気 仮設電源 仮設電力','酸欠 酸素欠乏','あと施工アンカー 後施工アンカー','吹出し口 吹出口 吹き出し口','吸込口 吸込み口 吸い込み口','スプリンクラー SP','自動火災報知設備 自火報 火報','排煙機 排煙ファン','非常放送 放送設備','漏えい同軸ケーブル 漏洩同軸ケーブル LCX','予防事務審査基準 予防事務審査・検査基準','非常電源専用受電設備 非常電源専用受変電設備','方針指針 方針・指針','ブレーカー ブレーカ 遮断器 MCCB','FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
 const recs=all('details.entry').map(el=>({el,...el.dataset,tagSet:el.dataset.tags.split(' '),text:normalize([el.dataset.trade,el.dataset.phase,el.dataset.org,el.dataset.layer,el.dataset.tags,el.dataset.level,el.dataset.id,...all('.topic,.cat,.type,.text,.refs,.ask p',el).map(a=>a.textContent)].join(' '))}));
 const input=one('#q');
 function dataSearch(text){
@@ -95,7 +95,7 @@ function manual(s){let el=one('dialog');one('textarea',el).value=s;el.showModal(
 async function copy(v){
  try{await navigator.clipboard.writeText(v);tell('コピーしました')}catch{manual(v)}
 }
-const rules='技術手帳は参考資料です。公表事例と編集上の確認例を分け、過去の指摘や対策を一律の義務としないでください。記事の例と対象の条件を区別し、機種、単位、仕様や版の違いを確認してください。参照できた根拠と、資料不足で未確認の点を分け、数値や条項には出典を付けてください。読めない資料の内容は推測しないでください。';
+const rules='技術手帳は参考資料です。都・国、工事・改修、採用版と特記を区別し、適用不明の仕様は確認事項にしてください。公表事例と編集上の確認例を分け、過去の指摘や対策を一律の義務としないでください。記事の例と対象の条件を区別し、機種、単位、仕様や版の違いを確認してください。参照できた根拠と、資料不足で未確認の点を分け、数値や条項には出典を付けてください。読めない資料の内容は推測しないでください。';
 function request(box){
  const get=k=>one(k,box).textContent.trim();
  return '【'+get('.topic')+'】 '+get('.tags .type')+'\n'+all('.case-head,.text p,.text tr,.text caption',box).map(el=>el.matches('tr')?all('th,td',el).map(t=>t.textContent).join(' ／ '):el.textContent.trim()).join('\n')+'\n'+get('.rule')+'\n照合依頼　'+get('.ask p')+'\n参照　'+all('.refs a',box).map(e=>e.textContent.trim()+' '+e.href).join('\n');
@@ -173,11 +173,12 @@ if(one('#topicFind')){
 if(one('#caseFilters')){
  const box=one('#caseFilters'),query=one('#caseFind'),phase=one('#casePhase'),source=one('#caseSource');
  const buttons=all('[data-kind]',box);
+ const isSpecs=box.dataset.scope==='specs',kindKey=isSpecs?'book':'kind',sourceKey=isSpecs?'trade':'source';
  const rows=all('.case-area li').map(el=>({el,tagSet:el.dataset.tags.split(' '),text:normalize(el.textContent+' '+el.dataset.terms)}));
  const params=new URL(location.href).searchParams;
- let kind=buttons.some(b=>b.dataset.kind===params.get('kind'))?params.get('kind'):'';
+ let kind=buttons.some(b=>b.dataset.kind===params.get(kindKey))?params.get(kindKey):'';
  query.value=(params.get('q')||history.state?.caseTerm||'').slice(0,100);
- for(const [el,key] of [[phase,'phase'],[source,'source']]){
+ for(const [el,key] of [[phase,'phase'],[source,sourceKey]]){
    el.value=params.get(key)||'';
    if(el.selectedIndex<0)el.value='';
  }
@@ -199,7 +200,7 @@ if(one('#caseFilters')){
  }
  function filterUrl(withQuery){
    const u=new URL(location.href);u.search='';u.hash='';
-   for(const [key,v] of [['kind',kind],['phase',phase.value],['source',source.value]])if(v)u.searchParams.set(key,v);
+   for(const [key,v] of [[kindKey,kind],['phase',phase.value],[sourceKey,source.value]])if(v)u.searchParams.set(key,v);
    if(withQuery&&query.value.trim())u.searchParams.set('q',query.value.trim());
    return u.href;
  }
@@ -239,7 +240,7 @@ if(one('#review')){
  }
  function questions(n){
    const head=rules+'\n次の項目を提示資料と照合し、該当図番・不整合・追加確認事項を簡潔に示してください。法令、採用仕様、指針、行政指導（東京消防庁の◆印）、実務例は区別し、適用外のときは理由を示してください。';
-   copy(head+'\n\n'+pending.slice(0,n).map(row=>'【'+row.dataset.label+'】'+one('strong',row).textContent+'\n'+one('p',row).textContent+'\n'+one('a',row).href).join('\n\n'));
+   copy(head+'\n\n'+pending.slice(0,n).map(row=>'【'+row.dataset.label+'】'+one('strong',row).textContent+'\n'+(row.dataset.works.includes('spec-')?one('small',row).textContent+'\n':'')+one('p',row).textContent+'\n'+one('a',row).href).join('\n\n'));
  }
  one('#review').addEventListener('change',refresh);
  one('#workClear').onclick=()=>{jobs.forEach(el=>el.checked=false);focus.value='';refresh()};

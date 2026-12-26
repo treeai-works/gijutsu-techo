@@ -9,13 +9,14 @@ def esc(t):return html.escape(t,quote=True)
 base=json.loads(read('articles.json'))
 fire_additions=json.loads(read('fire.json'))
 cases=json.loads(read('cases.json'))
-data=base+fire_additions+cases
+specs=json.loads(read('specs.json'))
+data=base+fire_additions+cases+specs
 assert all(x['body'].count('\n')==1 and x['kind'] in ('工事監査事例','会計検査事例','事故事例') for x in cases)
 assert len({x['title'] for x in data})==len(data)
 assert all(x['kind']=='消防審査基準' and '東京消防庁' in x['tags'] for x in fire_additions)
 assert all(x['phase'] in ('設計','積算','施工','検査','保全') for x in data)
 assert len(set(x['id'] for x in data))==len(data)
-assert all(re.fullmatch('[a-z][0-9]+',x['id']) and all(u.startswith('https://') for l,u in x['refs']) for x in data)
+assert all(re.fullmatch('(?:[a-z]|pe|pm|ne|nm|na)[0-9]+',x['id']) and all(u.startswith('https://') for l,u in x['refs']) for x in data)
 css,js=read('style.css'),read('app.js')
 logo='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#073d41"/><path d="M8 9l11 4v19L8 28ZM32 9l-10 4v19l10-4Z" fill="none" stroke="#e2f4ed" stroke-width="1.8" stroke-linejoin="round"/><path d="m22 5-9 16h6l-1 12 10-17h-6Z" fill="#ffbd5f" stroke="#073d41" stroke-width="1.2"/></svg>'
 paths={'pin':'M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17 6 21Z','all':'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','search':'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15.5 15.5 21 21','go':'M14 3H21V10M21 3 11 13M10 5H4V20H19V14','down':'M6 9l6 6 6-6','print':'M6 8V3h12v5M6 17H3V8H21V17H18M6 14H18V21H6zM17 11h1','copy':'M9 9h12v12H9zM15 6V3H3V15H6','link':'M8 12l-3 3a4 4 0 0 0 6 6l4-4M16 12l3-3a4 4 0 0 0-6-6L9 7M8 16l8-8','ask':'M4 4h16v13H9L4 21zM8 9h8M8 12h5','folder':'M3 6V4h7l2 3h9v13H3zM3 10h18','電気設備':'M14 2 4 14h7l-1 8 10-13h-7Z','通信・防災':'M12 5V3M3 17h18l-2-3v-3a7 7 0 0 0-14 0v3zM10 20q2 3 4 0','空調・換気':'M2 8h12a3 3 0 1 0-3-3M5 12h14a2 2 0 1 0-2-2M2 16h11a3 3 0 1 1-3 3','給排水衛生':'M12 2C10 6 5 10 5 14a7 7 0 1 0 14 0c0-4-5-8-7-12ZM8 14q0 3 3 4','建築':'M2 21h20M4 21V3h11v18m0-13h5v13M8 7h3M8 11h3M8 15h3M9 21v-2','構内外構':'M3 20 9 4M21 20 15 4M12 5v2m0 4v2m0 4v3'}
@@ -27,7 +28,7 @@ def anchor(url,txt):return f'<a href="{esc(url)}" target="_blank" rel="noreferre
 trades=['すべて','電気設備','通信・防災','空調・換気','給排水衛生','建築','構内外構','技術共通']
 site='https://treeai-works.github.io/gijutsu-techo/'
 levels=['基礎','実務','細則']
-priority=['告示','方針指針','工種間調整','工事監査','会計検査','事故事例','東京消防庁','行政指導','建築設備設計基準','受変電設備','空調設備','配線配管','構内電路','公共工事','コンサル向け','施工者向け','保全向け','情報技術']
+priority=['標準仕様書','告示','方針指針','工種間調整','工事監査','会計検査','事故事例','東京消防庁','行政指導','建築設備設計基準','受変電設備','空調設備','配線配管','構内電路','公共工事','コンサル向け','施工者向け','保全向け','情報技術']
 tagcounts=collections.Counter(t for x in data for t in x['tags'])
 taglist=priority+[k for k,c in tagcounts.most_common() if k not in priority]
 assert all(x['trade'] in trades[1:] and x['level'] in levels and x['refs'] and x['tags'] and len(set(x['tags']))==len(x['tags']) for x in data)
@@ -57,8 +58,8 @@ def htmlpage(content,port=False,title='',prefix='',index=False,ai=False):
     nav=f'<header><div class="top wrap"><a class="brand" href="{base}#all">{logo}技術手帳</a><nav aria-label="メイン"><a class="{"current" if index else ""}" href="{base}#all">記事一覧</a><a href="{base}#themes">テーマ別</a><a class="aiNav {'current' if ai else ''}" href="{aiurl}">AIと使う</a><a href="{base}#sources">資料<span class="long">一覧</span></a><a href="{base}#about"><span class="long">サイト</span>案内</a></nav><a href="{base}#saved" class="bt" id="saved" aria-label="しおりを開く">{i("pin")}<span class="saveword">しおり</span><span class="pinNum">0</span></a></div></header>'
     fulltitle=esc(title)+' ｜ 技術手帳' if title else '技術手帳 ｜ 基礎から細則まで、技術者のための知識集'
     description=(esc(title)+'。' if title else '')+'技術手帳は電気や建築、設備、情報技術の基礎と実務を解説する個人サイト。テーマのURLをAIに渡して、原典と適用条件を確認できます。'
-    style='<style>'+css+'</style>' if port else f'<link href="{prefix}style.css?v=06" rel="stylesheet">'
-    script='<script>'+js+'</script>' if port else f'<script src="{prefix}app.js?v=06"></script>'
+    style='<style>'+css+'</style>' if port else f'<link href="{prefix}style.css?v=07" rel="stylesheet">'
+    script='<script>'+js+'</script>' if port else f'<script src="{prefix}app.js?v=07"></script>'
     return f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#09383c"><meta name="description" content="{description}">
@@ -100,6 +101,12 @@ def inner(x,stand=False,port=False):
     if x['kind'] in case_codes:
         fact,point=x['body'].split('\n')
         paras=f'<b class="case-head">{case_header(x)}</b><p>{esc(fact)}</p><b class="case-head">技術手帳の確認例</b><p>{esc(point)}</p>'
+    if ident in spec_ids:
+        lead,check=x['body'].split('\n')
+        book=spec_books[ident[:2]]
+        paras=f'<b class="case-head">{book[0]}　{book[2]}</b><p>{esc(lead)}</p><b class="case-head">照合のポイント</b><p>{esc(check)}</p>'
+        caveat='契約で採用された仕様書・版・特記を確認してください。照合方法は実務例を含みます。'
+        if ident.startswith('n'):caveat+=' 国の改修工事標準仕様書を使う場合は、適用条項と参照先を別に確認してください。'
     if ident in ('r10','t01'):
         paras+="""
 <table class="amp-table">
@@ -122,6 +129,11 @@ def inner(x,stand=False,port=False):
             more+=f'<a href="{prefix}cases/#theme-{topics[x["group"]]}">監査と事故の索引へ →</a>'
             for topic_id in case_topics.get(ident,'').split():
                 more+=f'<a href="{prefix}t/{topic_id}.html">関連解説　{esc(by_id[topic_id]["group"])} →</a>'
+        if ident in spec_ids:
+            more+=f'<a href="{prefix}specs/#theme-{topics[x["group"]]}">標準仕様書の索引へ →</a>'
+        for k in spec_pairs[ident]:
+            target=by_id[k]
+            more+=f'<a href="{prefix}n/{k}.html">併読　{esc(target["group"].split("｜")[0])}　{esc(target["title"])} →</a>'
         if ident in fire_links:more+=f'<a href="{prefix}fire/#{fire_links[ident]}">消防審査の索引へ →</a>'
         if shelf:more+=f'<a href="{prefix}guides/#{shelf}">方針・指針の索引へ →</a>'
         if ident=='r10':more+=f'<a href="{prefix}t/t01.html">共用変圧器の1.5倍・2.14倍と計算例 →</a>'
@@ -171,7 +183,7 @@ about='''<section id="about" class="extra panel" hidden><a class="back" href="#a
 <p>自治体の監査、会計検査院の検査報告、関係機関の事故資料から論点を選び、事例と当サイトの確認例を分けて紹介しています。件数は記事数です。発生頻度や違反の多さを示す統計ではありません。過去の積算・契約条件や事故の対策例を現在の一律の義務として扱わないでください。</p>
 <h2>編集と情報の取り扱い</h2><p>公開資料を基に生成AIで編集した非公式の試作版です。専門家による全記事の査読は未実施です。数値や条件は原典を参照し、安全に関する判断は有資格者や設備の管理者と行ってください。</p>
 <p>サイトからAIへの自動送信や資料のアップロードは行いません。しおりは記事番号だけをブラウザに保存し、検索はページ内で行います。保存できない場合、しおりは画面を閉じると消えます。アクセス解析・広告はありません。配信元やリンク先のアクセス記録は各サービスの方針によります。業務で使うときは所属先の規程を確認し、非公開情報や個人情報は入力しないでください。</p>
-<p class="legal">技術手帳　試作版 0.6　／　編集日 2026年12月26日</p></section>'''
+<p class="legal">技術手帳　試作版 0.7　／　編集日 2026年12月26日</p></section>'''
 def members(group):return [x for x in data if x['group']==group]
 def sharebar(href,subject):
     return f'''<div class="sharebar"><button class="bt primary copyUrl" data-href="{href}">{i('link')}AIに渡すURLをコピー</button><button class="bt copyQuestion" data-href="{href}" data-subject="{esc(subject)}">{i('ask')}URLと質問をコピー</button></div>'''
@@ -239,7 +251,7 @@ def ai_page(port=False):
         links=f'''<p class="index-links"><a href="../review/">工事別チェック</a>　<a href="../guides/">方針・指針</a>　<a href="../llms.txt">テキスト版のテーマ索引</a>　<a href="../index.html#about">編集方針</a></p>'''
     how='''<div class="sample"><strong>質問の例</strong><p>このページを読んで、GHPの室内機の台数だけで判断すると見落とす条件を、出典と一緒に教えて。機種固有の条件も明記して。</p></div>''' if not port else ''
     return f'''{start}<a class="back" href="{back}">← 記事一覧</a><div class="kicker">{i('spark')} AI GUIDE</div><h1>技術手帳をAIと使う</h1><p>{note}</p>
-{how}<p><a href="{"#tag-告示" if port else "../notices/"}">告示の関連記事を探す →</a>　<a href="{"#tag-方針指針" if port else "../guides/"}">方針・指針を探す →</a>　<a href="{"#tag-東京消防庁" if port else "../fire/"}">消防審査の索引 →</a>　<a href="{"#tag-工事監査" if port else "../cases/"}">監査と事故から学ぶ →</a></p><p class="ai-note">URLを読めない場合はテーマを開き、「本文と質問をまとめてコピー」を使えます。参照できる範囲はAIの環境によります。回答は原典で確認してください。</p>
+{how}<p><a href="{"#tag-標準仕様書" if port else "../specs/"}">標準仕様書を探す →</a>　<a href="{"#tag-告示" if port else "../notices/"}">告示の関連記事を探す →</a>　<a href="{"#tag-方針指針" if port else "../guides/"}">方針・指針を探す →</a>　<a href="{"#tag-東京消防庁" if port else "../fire/"}">消防審査の索引 →</a>　<a href="{"#tag-工事監査" if port else "../cases/"}">監査と事故から学ぶ →</a></p><p class="ai-note">URLを読めない場合はテーマを開き、「本文と質問をまとめてコピー」を使えます。参照できる範囲はAIの環境によります。回答は原典で確認してください。</p>
 <div class="ai-find"><label class="search">{i('search')}<input id="topicFind" type="search" aria-label="テーマを検索" placeholder="テーマ、告示番号、タグで検索" maxlength="100"></label><b id="aiCount" aria-live="polite">{len(groups)}テーマ</b></div>
 <p id="aiNone" hidden>一致するテーマがありません。検索語を減らしてみてください。</p>
 {''.join(directory)}{links}{end}'''
@@ -266,11 +278,11 @@ def home(port):
        directory+=f'<a class="bt" href="#group-{topics[t]}">{label}</a>' if port else f'<a class="bt" href="t/{topics[t]}.html">{label}</a>'
     directory+='</div>'
  directory+='</section>'
- start=['q101','x201','q106','x116','q201','x106','q210','x301','a103','t101','r10','t01','c103','v125','t127','c107','v138','a110','g01','b06','y01','g14','h01','f04','z09','e01','w01','j11','z07','v01','u01','m03','e02','p05']
+ start=['pm101','pe123','nm142','ne134','na114','pm146','pe116','nm138','ne144','na101','q101','x201','q106','x116','q201','x106','q210','x301','a103','t101','r10','t01','c103','v125','t127','c107','v138','a110','g01','b06','y01','g14','h01','f04','z09','e01','w01','j11','z07','v01','u01','m03','e02','p05']
  ordered=sorted(data,key=lambda a:start.index(a['id']) if a['id'] in start else len(start))
  cards='\n'.join(card(x,port) for x in ordered)
  aihelp='本文と質問をまとめてコピー' if port else 'テーマのURLをAIに渡す'
- resources='' if port else '<div class="wrap resources"><a href="review/">工事別チェック</a><a href="cases/">監査と事故</a><a href="fire/">消防基準</a><a href="guides/">方針・指針</a><a href="guides/#changes">改定履歴</a></div>'
+ resources='' if port else '<div class="wrap resources"><a href="specs/">標準仕様書</a><a href="review/">工事別チェック</a><a href="cases/">監査と事故</a><a href="fire/">消防基準</a><a href="guides/">方針・指針</a><a href="guides/#changes">改定履歴</a></div>'
  body=f'''<main><div id="catalog"><section class="hero"><div class="wrap">{hero}
 <div class="kicker">ENGINEERING　/　FIELD NOTES</div>
 <h1>技術者のための知識集</h1><p>基礎から仕様の細則まで、<wbr>具体例と原典をひとつに。</p>
@@ -305,6 +317,88 @@ def topic(g):
  return htmlpage(body,title=g,prefix='../')
 # Curated sets keep source conditions separate from the reader's project.
 by_id={x['id']:x for x in data}
+spec_books={
+ 'pe':('都・電気','東京都電気設備工事標準仕様書','令和8年4月版','https://www.zaimu.metro.tokyo.lg.jp/kenchiku/eizen/siyousho_enasi','r8-tmg-elec-standard-spec-pdf'),
+ 'pm':('都・機械','東京都機械設備工事標準仕様書','令和8年4月版','https://www.zaimu.metro.tokyo.lg.jp/kenchiku/eizen/siyousho_enasi','r8-tmg-mech-standard-spec'),
+ 'ne':('国・電気','公共建築工事標準仕様書（電気設備工事編）','令和7年版・5月12日改定','https://www.mlit.go.jp/gobuild/gobuild_tk4_000017.html','001888825.pdf'),
+ 'nm':('国・機械','公共建築工事標準仕様書（機械設備工事編）','令和7年版・11月5日修補','https://www.mlit.go.jp/gobuild/gobuild_tk6_000058.html','001967513.pdf'),
+ 'na':('国・建築','公共建築工事標準仕様書（建築工事編）','令和7年版・5月12日改定','https://www.mlit.go.jp/gobuild/kenchiku_hyoushi.html','001888816.pdf')}
+spec_ids={x['id'] for x in specs}
+spec_groups={g:k for g,k in topics.items() if k in spec_ids}
+assert all(x['kind']=='標準仕様' and x['body'].count('\n')==1 and '標準仕様書' in x['tags'] and x['group'] in spec_groups and spec_books[x['id'][:2]][4] in x['refs'][0][1] and all('#page=' in u for l,u in x['refs']) for x in specs)
+assert all(all(x['id'][:2]==key[:2] for x in members(g)) for g,key in spec_groups.items())
+spec_pairs=collections.defaultdict(list)
+for pair in [
+ 'pe101 na106','pe101 na107','pe102 pm143','pe104 pm146','pe105 pm148','pe106 nm130','pe111 pm101','pe112 pm134',
+ 'pe113 nm127','pe116 pe119','pe120 ne130','pe123 e01','pe125 nm120','pe137 pe139','pe147 ne136','pe148 ne137',
+ 'pe154 pm155','pe156 ne132','pe157 ne134','pm101 nm101','pm102 nm101','pm107 nm107','pm108 ne144','pm112 nm133',
+ 'pm114 nm125','pm116 nm126','pm117 nm127','pm119 nm130','pm124 nm135','pm125 nm136','pm138 na115','pm139 ne108',
+ 'pm145 nm142','pm146 nm142','pm156 nm131','ne105 na101','ne110 nm136','ne122 na102','ne129 ne125',
+ 'ne131 pe123','ne134 ne135','ne140 nm124','ne141 nm126','ne143 nm125','ne144 nm136','na114 nm142',
+ 'na101 na103','na114 na115','na115 na124','na107 na109','nm138 nm139','nm142 nm151']:
+    a,b=pair.split()
+    assert {a,b}<=by_id.keys()
+    spec_pairs[a].append(b)
+    spec_pairs[b].append(a)
+def specset(slug,label,heads):
+    return ('spec-'+slug,label,' '.join(x['id'] for x in specs if topics[x['group']] in heads.split()))
+spec_sets=[
+ ('spec-tokyo-air','都｜空調更新と電源','pm101 pm102 pm103 pm106 pm107 pm112 pm113 pm125 pm137 pm138 pm139 pm143 pm145 pm146 pm149 pm150 pm151 pm155 pm156 pe104 pe106 pe111 pe116 pe154'),
+ ('spec-gov-air','国｜空調・換気と電源','nm101 nm102 nm103 nm108 nm110 nm120 nm121 nm133 nm134 nm136 nm137 nm138 nm139 nm140 nm141 nm142 nm151 ne103 ne107 ne108 ne144 na114 na115'),
+ specset('te-wire','都｜配管・ラック・照明','pe101 pe107 pe113'),
+ specset('te-power','都｜受変電・蓄電池','pe120 pe125 pe130'),
+ specset('te-gen','都｜発電・太陽光','pe136 pe142'),
+ specset('te-renew','都｜LAN・電気改修','pe147 pe153'),
+ specset('tm-controls','都｜機器電源・計装','pm101 pm108 pm114 pm120'),
+ specset('tm-water','都｜衛生器具・ポンプ','pm126 pm131'),
+ specset('tm-renew','都｜機械改修・アンカー','pm137 pm143 pm150'),
+ specset('ne-power','国｜受変電・試運転','ne101 ne107 ne130'),
+ specset('ne-wire','国｜配線・地中・接地','ne111 ne115 ne119 ne125'),
+ specset('ne-data','国｜通信・監視・医用','ne136 ne140 ne145'),
+ specset('nm-panel','国｜電動機・附属盤','nm101 nm107 nm113'),
+ specset('nm-control','国｜計装・中央監視','nm119 nm125 nm131'),
+ specset('nm-system','国｜換気・昇降機・ガス','nm137 nm143 nm149'),
+ specset('na-structure','国｜躯体・天井開口','na101 na106 na112'),
+ specset('na-finish','国｜防水・壁・二重床','na118 na124')]
+assert {k for _,_,s in spec_sets for k in s.split()}==spec_ids
+def spec_index():
+    total=len(specs)
+    tabs=f'<button type="button" data-kind="" aria-pressed="true">すべて <b>{total}</b></button>'
+    sections=[]
+    for code,(name,book,edition,landing,filename) in spec_books.items():
+        entries=[x for x in specs if x['id'].startswith(code)]
+        url=entries[0]['refs'][0][1].split('#')[0]
+        tabs+=f'<button type="button" data-kind="{code}" aria-pressed="false">{name} <b>{len(entries)}</b></button>'
+        groups_html=[]
+        for group,head in spec_groups.items():
+            if head[:2]!=code:continue
+            links=[]
+            for x in members(group):
+                number=x['id']
+                ref=x['refs'][0][0]
+                clause=ref.split('年版')[-1].replace('（修補版）','').split('（PDF')[0].strip()
+                if len(x['refs'])>1:clause+=' ほか'
+                terms=' '.join(x['tags']+[x['trade'],x['phase'],x['body'],group,reference_labels(x),name,number,book,edition,x['level']])
+                links.append(f'''<li data-terms="{esc(terms)}" data-tags="{esc(' '.join(x['tags']))}" data-kind="{code}" data-phase="{x['phase']}" data-source="{esc(x['trade'])}"><a href="../n/{number}.html"><small>{number.upper()}</small><span>{esc(x['title'])}</span><em>{x['phase']}　/　{esc(clause)}</em></a></li>''')
+            groups_html.append(f'''<section class="notice-group" id="theme-{head}"><h3>{esc(group.split("｜")[-1])}</h3><ul>{''.join(links)}</ul><a class="whole" href="../t/{head}.html">このテーマをまとめて読む・AIに渡す →</a></section>''')
+        sections.append(f'''<section class="case-area" id="{code}"><div class="area-title"><h2>{esc(book)}</h2><a href="#lookup">絞り込みへ ↑</a></div><div class="edition">{edition}　{anchor(url,'原典PDF')}　{anchor(landing,'公式掲載元')}</div>{''.join(groups_html)}</section>''')
+    body=f'''<main class="wrap page"><div class="panel notice-index case-index spec-index" id="lookup">
+<a class="back" href="../index.html#all">← 記事一覧</a><div class="kicker">SPECIFICATIONS　/　東京都・国土交通省</div>
+<h1>標準仕様書から探す</h1>
+<p>東京都の電気・機械は令和8年版、国の公共建築工事は令和7年版。国の機械編は11月5日の修補を反映しています。</p>
+<div id="caseFilters" data-scope="specs" hidden>
+<div class="case-tabs" role="group" aria-label="仕様書を選択">{tabs}</div>
+<div class="case-query"><label class="search">{i('search')}<input id="caseFind" type="search" maxlength="100" aria-label="仕様書の記事を検索" placeholder="例　吊りボルト、GHP、2.13.9"></label>
+<select id="casePhase" aria-label="工程"><option value="">全工程</option>{options(['設計','積算','施工','検査','保全'])}</select>
+<select id="caseSource" aria-label="分野"><option value="">全分野</option>{options([t for t in trades[1:] if any(x['trade']==t for x in specs)])}</select></div>
+<div class="case-tools"><b id="caseCount" role="status">{total} 件</b><button class="bt" id="caseClear">条件を解除</button><button class="bt" id="caseShare" aria-describedby="caseShareNote">{i('link')}検索URLをコピー</button></div><p id="caseShareNote" class="notice-tip" hidden>コピーするURLには検索語も含まれます。</p></div>
+<div class="case-shortcuts"><strong>工事別チェック</strong><a href="../review/?work=spec-tokyo-air">都の空調更新</a><a href="../review/?work=spec-te-power">都の受変電・蓄電池</a><a href="../review/?work=spec-gov-air">国の空調・換気</a></div>
+<p class="notice-tip">工事で採用された仕様書・版・特記が出発点です。都と国の条件を一律に重ねず、国の改修工事標準仕様書が指定された工事では、そちらの条項と参照先を確認してください。</p>
+<p id="caseNone" hidden>該当する記事がありません。仕様書や工程の選択を解除するか、検索語を減らしてください。</p>
+{''.join(sections)}</div></main>'''
+    return htmlpage(body,title='標準仕様書から探す　東京都・国土交通省',prefix='../')
+
+
 
 case_kinds={'audit':'工事監査事例','accounts':'会計検査事例','accident':'事故事例'}
 case_codes={v:k for k,v in case_kinds.items()}
@@ -500,23 +594,26 @@ fire_worksets.extend(('tfd-'+slug,name,' '.join(x['id'] for x in fire_articles(l
 assert set(x['id'] for x in fire_additions)<=set(k for _,_,ids in fire_worksets for k in ids.split())
 def review_page():
     options=[]; tasks={}
-    for key,label,numbers in worksets+fire_worksets+case_sets:
+    for key,label,numbers in worksets+fire_worksets+case_sets+spec_sets:
         options.append(f'<label><input type="checkbox" name="work" value="{key}">{esc(label)}</label>')
         for number in numbers.split():tasks.setdefault(number,[]).append(key)
     lines=[]
     for ident,work in tasks.items():
         x=by_id[ident]
+        context=(spec_books[ident[:2]][0]+' '+spec_books[ident[:2]][2]) if ident in spec_ids else x['kind']
         lines.append(f'''<li data-works="{' '.join(work)}" data-tags="{esc(" ".join(x["tags"]))}" data-label="{ident.upper()}">
-<label><input type="checkbox" aria-label="{ident.upper()} 確認済み"><span><small>{ident.upper()}　{esc(x['kind'])}　／　{x['phase']}</small><strong>{esc(x['title'])}</strong></span></label>
+<label><input type="checkbox" aria-label="{ident.upper()} 確認済み"><span><small>{ident.upper()}　{esc(context)}　／　{x['phase']}</small><strong>{esc(x['title'])}</strong></span></label>
 <p>{esc(x['ask'])}</p><a href="../n/{ident}.html" target="_blank" rel="noopener noreferrer">解説と出典を開く {i("go")}</a></li>''')
     content=f'''<main class="wrap page"><div class="panel notice-index" id="review">
 <a class="back" href="../index.html#all">← 記事一覧</a><div class="kicker">CHECKLIST　/　設計・施工</div>
 <h1>工事別チェック</h1><p>条件を組み合わせて、関連する図面や数量表の確認項目を選びます。同じ項目は一度だけ表示します。</p>
 <noscript>自動で絞り込むにはJavaScriptを有効にしてください。下に全項目を掲載しています。</noscript>
 <fieldset class="work-options"><legend>該当する工事・条件を選択</legend>{"".join(options[:len(worksets)])}</fieldset>
-<fieldset class="work-options fire-options"><legend>東京消防庁の審査基準から選ぶ</legend>{"".join(options[len(worksets):-len(case_sets)])}</fieldset>
-<fieldset class="work-options"><legend>監査・事故事例から選ぶ</legend>{"".join(options[-len(case_sets):])}</fieldset>
-<div class="check-tools"><select id="focus" aria-label="確認の観点"><option value="">すべての観点</option><option>工種間調整</option><option>告示</option><option>方針指針</option><option>東京消防庁</option><option>行政指導</option><option>工事監査</option><option>会計検査</option><option>事故事例</option></select>
+<fieldset class="work-options"><legend>標準仕様書から選ぶ</legend>{"".join(options[-len(spec_sets):])}</fieldset>
+<p class="notice-tip">都と国の条件は、今回の採用図書に合わせて選んでください。<a href="../specs/">仕様書・版・条項から探す →</a></p>
+<fieldset class="work-options fire-options"><legend>東京消防庁の審査基準から選ぶ</legend>{"".join(options[len(worksets):len(worksets)+len(fire_worksets)])}</fieldset>
+<fieldset class="work-options"><legend>監査・事故事例から選ぶ</legend>{"".join(options[-len(case_sets)-len(spec_sets):-len(spec_sets)])}</fieldset>
+<div class="check-tools"><select id="focus" aria-label="確認の観点"><option value="">すべての観点</option><option>工種間調整</option><option>標準仕様書</option><option>東京都</option><option>国交省</option><option>告示</option><option>方針指針</option><option>東京消防庁</option><option>行政指導</option><option>工事監査</option><option>会計検査</option><option>事故事例</option></select>
 <button class="bt" id="workClear">選択解除</button><button class="bt" id="workShare">条件のURLをコピー</button></div>
 <p class="notice-tip">候補の中から適用条件に合うものを確認してください。チェックはこの画面だけで有効です。共有URLには工事条件と観点のみ含まれ、確認状況は含まれません。</p>
 <div class="check-results"><b id="progress" role="status"></b><div class="check-tools"><button class="bt primary" id="askFive">未確認の先頭5件をコピー</button><button class="bt" id="askAll">未確認を全件コピー</button><button class="bt printer">印刷</button></div></div>
@@ -530,7 +627,7 @@ for f in (out/'t').glob('*.html'):
 for f in (out/'n').glob('*.html'):
  if f.stem not in [x['id'] for x in data]:raise ValueError(f'旧記事ページを確認してください {f}')
 for name in ['style.css','app.js','equipment.svg']:shutil.copyfile(root/name,out/name)
-for name in ['n','t','ai','notices','guides','review','fire','cases']:(out/name).mkdir(exist_ok=True)
+for name in ['n','t','ai','notices','guides','review','fire','cases','specs']:(out/name).mkdir(exist_ok=True)
 write(out/'.nojekyll','')
 write(out/'index.html',home(False))
 write(out/'review'/'index.html',review_page())
@@ -538,8 +635,9 @@ write(out/'guides'/'index.html',guide_page())
 write(out/'notices'/'index.html',notice_page())
 write(out/'fire'/'index.html',fire_page())
 write(out/'cases'/'index.html',case_page())
+write(out/'specs'/'index.html',spec_index())
 write(out/'ai'/'index.html',htmlpage(ai_page(),title='AIと使う',prefix='../',ai=True))
-lines=['# 技術手帳','','> 技術の基礎や仕様の細則を具体例と出典で解説する非公式の個人サイト。','', 'テーマのページに記事の全文と参照資料があります。法令・契約条件・製品例は適用範囲が異なります。','', f'- [方針・指針と設計基準]({site}guides/)　建築設備設計基準、東京都、東京消防庁、国の指針と改定履歴。',f'- [工事監査・会計検査・事故事例]({site}cases/)　公表された経緯と技術手帳の確認例を分けて掲載しています。当時の適用条件や推定原因を他の案件にそのまま当てはめないでください。',f'- [消防審査の索引]({site}fire/)　東京消防庁の予防事務審査・検査基準。Ⅰは2026-07-13、Ⅱ・Ⅲは2026-03-16現在。管轄と適用時点を確認し、◆印の行政指導を法令上の義務と区別してください。',f'- [工事別チェック]({site}review/)　条件別の照合項目、解説へのリンク。', f'- [告示索引]({site}notices/)　告示番号・発出元・分野から各記事と参照先を探せます。','', '## テーマ別の本文と出典','']
+lines=['# 技術手帳','','> 技術の基礎や仕様の細則を具体例と出典で解説する非公式の個人サイト。','', 'テーマのページに記事の全文と参照資料があります。法令・契約条件・製品例は適用範囲が異なります。','', f'- [標準仕様書から探す]({site}specs/)',f'- [方針・指針と設計基準]({site}guides/)　建築設備設計基準、東京都、東京消防庁、国の指針と改定履歴。',f'- [工事監査・会計検査・事故事例]({site}cases/)　公表された経緯と技術手帳の確認例を分けて掲載しています。当時の適用条件や推定原因を他の案件にそのまま当てはめないでください。',f'- [消防審査の索引]({site}fire/)　東京消防庁の予防事務審査・検査基準。Ⅰは2026-07-13、Ⅱ・Ⅲは2026-03-16現在。管轄と適用時点を確認し、◆印の行政指導を法令上の義務と区別してください。',f'- [工事別チェック]({site}review/)　条件別の照合項目、解説へのリンク。', f'- [告示索引]({site}notices/)　告示番号・発出元・分野から各記事と参照先を探せます。','', '## テーマ別の本文と出典','']
 for g in groups:
     ids='、'.join(dict.fromkeys(n for x in members(g) for n in notice_numbers(x)))
     lines.append(f'- [{g}]({site}t/{topics[g]}.html) — '+ ' ／ '.join(x['title'] for x in members(g))+('　【'+ids+'】' if ids else ''))
