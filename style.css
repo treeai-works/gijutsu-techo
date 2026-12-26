@@ -165,3 +165,13 @@ nav .aiNav{color:#006a64}
 .text .amp-note{font-size:13px;color:var(--soft);margin-top:12px}
 @media(max-width:620px){.amp-table th,.amp-table td{padding:8px 6px;font-size:13px}.amp-table tr>:first-child{width:28%}}
 
+
+.fire-info{font-size:14px;color:var(--green);margin-top:14px}
+.fire-info summary{cursor:pointer;font-weight:600}
+.fire-info p{line-height:1.8}
+.fire-index .notice-group li small{min-width:34px}
+.fire-index .notice-nav a{gap:6px;padding:10px;font-size:14px}
+.fire-options{margin-top:14px}
+@media(max-width:870px) and (min-width:671px){.fire-index .notice-nav{grid-template-columns:1fr 1fr}}
+@media(max-width:670px){.fire-index .notice-nav a{font-size:13px;padding:9px 7px}.resources{display:grid;grid-template-columns:1.3fr 1fr 1.12fr 1fr;gap:4px}.resources a:after{display:none}.resources a{padding:9px 1px;font-size:clamp(11px,3.1vw,13px)}}
+@media(max-width:390px){.fire-index .notice-nav a{font-size:12px;gap:2px;padding:8px 5px}.fire-index .notice-nav b{font-size:11px}}

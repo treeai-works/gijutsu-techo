@@ -8,6 +8,9 @@
 
 ## 調べる
 
+- [消防審査の索引](https://treeai-works.github.io/gijutsu-techo/fire/)から、東京消防庁の『予防事務審査・検査基準』をもとにした記事を検索できます。Ⅰは2026年7月13日、Ⅱ・Ⅲは2026年3月16日現在の掲載版を参照しています。東京消防庁管内の審査上の運用を扱います。◆印の行政指導を法令上の要求と区別してください。
+- 工事別にまとめて読む場合は[学校の空調改修](https://treeai-works.github.io/gijutsu-techo/review/?work=school-air)、[停電・電源切替](https://treeai-works.github.io/gijutsu-techo/review/?work=shutdown)、[天井・間仕切り](https://treeai-works.github.io/gijutsu-techo/review/?work=ceiling)を利用できます。
+
 - [工事別チェック](https://treeai-works.github.io/gijutsu-techo/review/)では工事条件を組み合わせ、重複を除いた確認項目を印刷したり、AIに渡す質問と記事URLをコピーしたりできます。チェックはページ内のみで有効です。共有URLには選択条件と観点のみが含まれます。
 - [方針・指針と設計基準](https://treeai-works.github.io/gijutsu-techo/guides/)は東京都、東京消防庁、国の指針と国土交通省『建築設備設計基準』の公開本文を扱います。適用範囲と版を確認し、行政指導、調達条件、手引きの事例を分けて参照してください。[改定履歴](https://treeai-works.github.io/gijutsu-techo/guides/#changes)は主な変更・経過措置の抜粋です。
 
@@ -21,7 +24,7 @@
 
 ## 記事の追加と公開
 
-1. 原稿は `articles.json` にあります。固定の `id`、分野 `trade`、テーマ `group`、工程 `phase`、タイトル `title`、解説 `body`、参照資料名とURLの組 `refs`、質問例 `ask`、解説の区分 `kind`、分類 `level`、タグ配列 `tags` を登録します。新たな出典や分野は `build.py` の出典判定や分野一覧にも追加してください。
+1. 原稿は `articles.json` と消防審査の追加記事用の `fire.json` にあります。消防審査の新しいテーマには、先頭記事のIDを `build.py` の `fire_areas` に登録してください。固定の `id`、分野 `trade`、テーマ `group`、工程 `phase`、タイトル `title`、解説 `body`、参照資料名とURLの組 `refs`、質問例 `ask`、解説の区分 `kind`、分類 `level`、タグ配列 `tags` を登録します。新たな出典や分野は `build.py` の出典判定や分野一覧にも追加してください。
 2. 一度公開したIDを再利用しないでください。テーマURLはそのテーマの先頭記事のIDに対応するため、既存テーマに追加するときは先頭記事を維持してください。
 3. Python 3.11以降で `python3 build.py` を実行します。標準ライブラリのみで公開用の `docs` と単体版 `GijutsuTecho.html` を生成します。単体版では外部のページURLを共有する代わりに本文をコピーできます。
 4. `docs/index.html` がトップ、`docs/n/` が個別記事、`docs/t/` がテーマ別本文、`docs/notices/` が告示索引、`docs/guides/` が方針・指針、`docs/review/` が工事別チェック、`docs/ai/` がAI向けの案内と索引です。配信先を変更するときは `build.py` の `site` とこの案内のリンクを変更し、再生成してください。

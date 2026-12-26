@@ -15,7 +15,7 @@ const normalize=t=>t.normalize('NFKC').toLowerCase()
  .replace(/(昭|平|令)(\d+)年?(?=建告|消告|国交告)/g,(_,era,y)=>({昭:'昭和',平:'平成',令:'令和'}[era]+y+'年'))
  .replace(/建告(?=第?\d)/g,'建設省告示').replace(/消告(?=第?\d)/g,'消防庁告示').replace(/国交告(?=第?\d)/g,'国土交通省告示')
  .replace(/告示\s*第\s*(?=\d)/g,'告示').replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96)).replace(/[・\s−‐ー]/g,'');
-const words=['非常電源専用受電設備 非常電源専用受変電設備','方針指針 方針・指針','ブレーカー ブレーカ 遮断器 MCCB','FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
+const words=['吹出し口 吹出口 吹き出し口','吸込口 吸込み口 吸い込み口','スプリンクラー SP','自動火災報知設備 自火報 火報','排煙機 排煙ファン','非常放送 放送設備','漏えい同軸ケーブル 漏洩同軸ケーブル LCX','予防事務審査基準 予防事務審査・検査基準','非常電源専用受電設備 非常電源専用受変電設備','方針指針 方針・指針','ブレーカー ブレーカ 遮断器 MCCB','FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
 const recs=all('details.entry').map(el=>({el,...el.dataset,tagSet:el.dataset.tags.split(' '),text:normalize([el.dataset.trade,el.dataset.phase,el.dataset.org,el.dataset.layer,el.dataset.tags,el.dataset.level,el.dataset.id,...all('.topic,.cat,.type,.text,.refs,.ask p',el).map(a=>a.textContent)].join(' '))}));
 const input=one('#q');
 function dataSearch(text){
@@ -196,7 +196,7 @@ if(one('#review')){
    if(focus.value)url.searchParams.set('focus',focus.value);
  }
  function questions(n){
-   const head=rules+'\n次の項目を提示資料と照合し、該当図番・不整合・追加確認事項を簡潔に示してください。法令、採用仕様、指針、実務例は区別し、適用外のときは理由を示してください。';
+   const head=rules+'\n次の項目を提示資料と照合し、該当図番・不整合・追加確認事項を簡潔に示してください。法令、採用仕様、指針、行政指導（東京消防庁の◆印）、実務例は区別し、適用外のときは理由を示してください。';
    copy(head+'\n\n'+pending.slice(0,n).map(row=>'【'+row.dataset.label+'】'+one('strong',row).textContent+'\n'+one('p',row).textContent+'\n'+one('a',row).href).join('\n\n'));
  }
  one('#review').addEventListener('change',refresh);
