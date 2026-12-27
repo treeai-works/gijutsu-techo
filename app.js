@@ -15,7 +15,7 @@ const normalize=t=>t.normalize('NFKC').toLowerCase()
  .replace(/(昭|平|令)(\d+)年?(?=建告|消告|国交告)/g,(_,era,y)=>({昭:'昭和',平:'平成',令:'令和'}[era]+y+'年'))
  .replace(/建告(?=第?\d)/g,'建設省告示').replace(/消告(?=第?\d)/g,'消防庁告示').replace(/国交告(?=第?\d)/g,'国土交通省告示')
  .replace(/告示\s*第\s*(?=\d)/g,'告示').replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96)).replace(/[・\s−‐ー]/g,'');
-const words=['数量積算 数量拾い 拾い出し','ELV 弱電','電気改修 国改修電気 電気設備改修','地中電線 地中ケーブル','防犯カメラ 監視カメラ','LAN給電 PoE','太陽光 PV','非常用発電機 非常用発電 自家発電機','高圧限流ヒューズ 限流ヒューズ','照明制御 調光制御','インターホン ドアホン','吊りボルト つりボルト 吊ボルト','天井吊形 天井吊り形 天井吊り','ダイアル温度計 ダイヤル温度計','あと施工アンカー 後施工アンカー','都電気 東京都電気設備工事標準仕様書','都機械 東京都機械設備工事標準仕様書','つり 吊り','はつり 斫り','隠ぺい 隠蔽','附属 付属','附属盤 付属盤','振れ止め ふれ止め','ケーブルラック ラック','パルスウェート パルスウェイト','工事事故 事故事例','工事監査 監査事例','会計検査院 会計検査','仮設電気 仮設電源 仮設電力','酸欠 酸素欠乏','あと施工アンカー 後施工アンカー','吹出し口 吹出口 吹き出し口','吸込口 吸込み口 吸い込み口','スプリンクラー SP','自動火災報知設備 自火報 火報','排煙機 排煙ファン','非常放送 放送設備','漏えい同軸ケーブル 漏洩同軸ケーブル LCX','予防事務審査基準 予防事務審査・検査基準','非常電源専用受電設備 非常電源専用受変電設備','方針指針 方針・指針','ブレーカー ブレーカ 遮断器 MCCB','FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
+const words=['内線規程 内線規定','非常照明 非常用照明','既存遡及 遡及適用','既設流用 既設再使用','トリプレックス CVT','EMCET EMCET/F CET/F','工事区分 機電区分','電線管内 管内布設','短絡電流 短絡計算','工事費負担金 負担金','数量積算 数量拾い 拾い出し','ELV 弱電','電気改修 国改修電気 電気設備改修','地中電線 地中ケーブル','防犯カメラ 監視カメラ','LAN給電 PoE','太陽光 PV','非常用発電機 非常用発電 自家発電機','高圧限流ヒューズ 限流ヒューズ','照明制御 調光制御','インターホン ドアホン','吊りボルト つりボルト 吊ボルト','天井吊形 天井吊り形 天井吊り','ダイアル温度計 ダイヤル温度計','あと施工アンカー 後施工アンカー','都電気 東京都電気設備工事標準仕様書','都機械 東京都機械設備工事標準仕様書','つり 吊り','はつり 斫り','隠ぺい 隠蔽','附属 付属','附属盤 付属盤','振れ止め ふれ止め','ケーブルラック ラック','パルスウェート パルスウェイト','工事事故 事故事例','工事監査 監査事例','会計検査院 会計検査','仮設電気 仮設電源 仮設電力','酸欠 酸素欠乏','あと施工アンカー 後施工アンカー','吹出し口 吹出口 吹き出し口','吸込口 吸込み口 吸い込み口','スプリンクラー SP','自動火災報知設備 自火報 火報','排煙機 排煙ファン','非常放送 放送設備','漏えい同軸ケーブル 漏洩同軸ケーブル LCX','予防事務審査基準 予防事務審査・検査基準','非常電源専用受電設備 非常電源専用受変電設備','方針指針 方針・指針','ブレーカー ブレーカ 遮断器 MCCB','FEP 波付硬質合成樹脂管','HH ハンドホール','MH マンホール','CO2 二酸化炭素','電技解釈 電気設備の技術基準の解釈','FD 防火ダンパー','埋設シート 標識シート','配線配管 配管配線','フロン フロン類','屋外機 室外機','サーモシール サーモラベル 感熱ラベル 感熱表示 温度シール 示温','ELB 漏電遮断器 ELCB','GHP ガスヒートポンプ ガスエンジンヒートポンプ','AHU エアハン エアハンドリングユニット','INV インバータ インバーター','PB プルボックス','自火報 自動火災報知','SPD 避雷器 サージ防護','光ファイバ 光ケーブル','受変電 キュービクル','UPS 無停電電源','トランス 変圧器','火報 自動火災報知','ダンパ ダンパー','絶縁抵抗 メガー','渡り わたり','細則 マイナー 例外','基礎 入門 初心者 基本','情報技術 IT','コンサル向け コンサルタント','メビバイト MiB','kWh 電力量 キロワット時'].map(t=>t.split(' ').map(normalize));
 const recs=all('details.entry').map(el=>({el,...el.dataset,tagSet:el.dataset.tags.split(' '),text:normalize([el.dataset.trade,el.dataset.phase,el.dataset.org,el.dataset.layer,el.dataset.tags,el.dataset.level,el.dataset.id,...all('.topic,.cat,.type,.text,.refs,.ask p',el).map(a=>a.textContent)].join(' '))}));
 const input=one('#q');
 function dataSearch(text){
@@ -168,6 +168,28 @@ if(one('#topicFind')){
    groups.forEach(r=>{r.el.hidden=!hit(terms,r);if(!r.el.hidden)n++});
    one('#aiCount').textContent=n+'テーマ';one('#aiNone').hidden=!!n;
  }
+}
+
+if(one('.ampselect')){
+ const panel=one('.ampselect'),wire=one('#wire'),route=one('#route'),info=one('#ampinfo'),cards=all('.ampgrid article');
+ const params=new URL(location.href).searchParams;
+ for(const el of [wire,route])if([...el.options].some(o=>o.value===params.get(el.id)))el.value=params.get(el.id);
+ function showTable(change){
+   let count=0;
+   for(const c of cards){
+     c.hidden=!!((wire.value&&wire.value!==c.dataset.cable)||(route.value&&route.value!==c.dataset.route));
+     if(!c.hidden)count++;
+   }
+   info.textContent=count?count+'件の参照先':route.value==='multi'?'同一管内の複数条は、1条の表の対象外です。':'この組合せに対応する表はここに収録していません。採用製品の布設条件を確認してください。';
+   if(change){
+     const u=new URL(location.href);u.search='';u.hash='';
+     if(wire.value)u.searchParams.set('wire',wire.value);
+     u.searchParams.set('route',route.value);
+     try{history.replaceState(null,'',u)}catch{}
+   }
+ }
+ wire.onchange=route.onchange=()=>showTable(true);
+ panel.hidden=info.hidden=false;showTable(false);
 }
 
 if(one('#caseFilters')){
