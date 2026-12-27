@@ -1,30 +1,23 @@
-"""Generate the web entry point, the searchable text and the offline mirror from one build."""
+"""Generate the public index, full offline text and sitemap from one build."""
 import hashlib
 import html
 import json
 import re
 import shutil
-import zipfile
-from urllib.parse import urlsplit
 
-PREVIEW = 'preview-20261227.png'
-ARCHIVE = 'gijutsu-techo.zip'
 FULL = 'llms-full.txt'
 SOURCE_FILES = ('articles.json', 'fire.json', 'cases.json', 'specs.json',
                 'electric-design.json', 'electric-power.json', 'electric-devices.json',
-                'electric-comms.json', 'renovation-existing.json', 'renovation-calculation.json',
+                'electric-comms.json', 'electric-switching.json',
+                'renovation-existing.json', 'renovation-calculation.json',
                 'renovation-systems.json', 'renovation-conditions.json', 'ghp.json')
 
 
-def download_bar(prefix, local=False):
-    if local:
-        first = f'<a href="{prefix}GijutsuTecho.html">単体版HTML</a>'
-    else:
-        first = f'<a download href="{prefix}{ARCHIVE}">一括保存 <small>ZIP</small></a>'
-    return (f'<div class="downloads" role="group" aria-label="一括保存とAI用ファイル">'
-            f'<span>{"オフライン版" if local else "サイトを手元に"}</span>'
-            f'{first}<a download href="{prefix}{FULL}">AI用の全文 <small>TXT</small></a>'
-            f'<a href="{prefix}start/">使い方・画面見本 →</a></div>')
+def download_bar(prefix):
+    return (f'<div class="downloads" role="group" aria-label="全文テキスト">'
+            f'<span>オフライン版</span>'
+            f'<a download href="{prefix}{FULL}">全文を保存 <small>TXT</small></a>'
+            f'<a href="{prefix}start/">使い方・読み取り確認 →</a></div>')
 
 
 def article_text(markup):
@@ -83,15 +76,11 @@ def full_text(out, site, data, topics, worksets, render, count):
     return scope, code
 
 
-def start_page(scope, code, sample, size, local=False):
-    sitemap = '' if local else '<a href="../sitemap.xml">サイトマップ（XML）</a>'
-    first = ('<a class="main" href="../index.html">保存したサイトを開く →</a>'
-             if local else f'<a class="main" download href="../{ARCHIVE}">サイト一式を保存　ZIP ↓</a>')
-    step = ('同じフォルダーの <a href="../GijutsuTecho.html">単体版HTML</a> も使えます。'
-            if local else 'ZIPをすべて展開し、最初の階層の <b>index.html</b> を開きます。')
+def start_page(scope, code, sample, size):
+    sitemap = '<a href="../sitemap.xml">サイトマップ（XML）</a>'
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>一括保存とAI用の全文 ｜ 技術手帳</title>
+<meta name="referrer" content="no-referrer"><title>全文テキストを保存 ｜ 技術手帳</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f5f8f7;color:#173c3e;font:16px/1.85 system-ui,sans-serif;overflow-wrap:anywhere}}
 main{{width:min(92%,770px);margin:auto;padding:24px 0 48px}}a{{color:#006961;text-underline-offset:4px}}
@@ -102,17 +91,16 @@ nav{{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}}nav a{{text-align:cente
 .main{{background:#0a4848;color:white}}blockquote{{margin:8px 0;padding:12px 16px;font-size:15px;background:#edf6f3;border-left:3px solid #19736e}}
 section a{{display:inline-block;margin-right:14px}}footer{{margin-top:20px}}nav a:hover{{text-decoration:underline}}
 </style></head><body><main><header><a href="../index.html">技術手帳</a><small>TreeAI Works</small></header>
-<h1>一括保存とAI用の全文</h1><p>{scope}</p>
-<nav>{first}<a download href="../{FULL}">AI用の全文を保存　TXT ↓</a></nav>
+<h1>全文テキストを保存</h1><p>{scope}</p>
+<nav><a class="main" download href="../{FULL}">全文を保存　TXT ↓</a><a href="../{FULL}">全文をブラウザーで読む →</a></nav>
 <section><h2>まとめてAIに渡す</h2>
 <p>URLを読み取れないときは、<b>{FULL}</b>（UTF-8、約{size:.1f} MB）を1ファイル添付します。記事ごとの本文と確認例、出典番号に対応する参照先、工事別の記事番号、GHP設計照合を収録しています。</p>
 <blockquote>添付資料から今回の条件に関係する記事を探し、記事番号・出典・適用条件・確認事項を示してください。実際に読めた範囲と未確認の範囲を分け、原典を開けなければ明記してください。</blockquote>
 <p>添付形式や読み取れる量は利用環境によります。全件の確認を前提にせず、回答に使った記事と原典を照合してください。</p>
-<a href="../{FULL}">全文を表示</a><a href="../llms.txt">テーマ索引</a><a href="../ai/">テーマを検索</a></section>
-<section><h2>デザインを含めて手元で読む</h2>
-<p>{step} 検索、記事、テーマ別の一覧、工事別チェックが使えます。外部の原典を開くときは通信が必要です。</p>
-<p>見た目も共有したいときは、PCとスマートフォンの表示を並べた画像を添付できます。</p>
-<a href="../{PREVIEW}">画面見本を見る（2026年12月27日）</a><a download href="../{PREVIEW}">画像を保存 ↓</a></section>
+<a href="../llms.txt">テーマ索引</a><a href="../ai/">テーマを検索</a></section>
+<section><h2>保存したファイルを確認する</h2>
+<p>全記事を1本のテキストにまとめています。端末の検索で記事番号や用語を探せます。外部の原典はリンク先でご確認ください。</p>
+<p>末尾の「収録末尾」にある資料番号が <b>{code}</b> なら、このページと同じ版です。AIが全文を読めたかどうかは、回答に使った記事番号と根拠で確かめてください。</p></section>
 <section><h2>このページの読み取り確認</h2>
 <p>資料番号 <b>{code}</b>　掲載例 <a href="../n/{sample['id']}.html">{html.escape(sample['title'])}</a></p>
 <p>{html.escape(sample['body'].splitlines()[0])}</p>
@@ -124,21 +112,6 @@ section a{{display:inline-block;margin-right:14px}}footer{{margin-top:20px}}nav 
 </main></body></html>"""
 
 
-def local_page(markup, name, site):
-    # Browser directory auto-indexing is an HTTP server feature. Resolve before ? and #.
-    def explicit(match):
-        value = match[1]
-        path = urlsplit(value)
-        if path.scheme or path.netloc or not path.path.endswith('/'):
-            return match[0]
-        return 'href="' + value[:len(path.path)] + 'index.html' + value[len(path.path):] + '"'
-    for prefix in ('', '../'):
-        markup = markup.replace(download_bar(prefix), download_bar(prefix, True))
-    markup = markup.replace('<body data-build="pages">',
-                            f'<body data-build="pages" data-online="{site}{name}">', 1)
-    return re.sub(r'(?<![-\w])href="([^"]*)"', explicit, markup)
-
-
 def publish(out, site, data, topics, worksets, render, air_modes, count):
     root = out.parent
     scope, code = full_text(out, site, data, topics, worksets, render, count)
@@ -146,9 +119,11 @@ def publish(out, site, data, topics, worksets, render, air_modes, count):
     size = (out/FULL).stat().st_size/1e6
     (out/'start').mkdir(exist_ok=True)
     (out/'start/index.html').write_text(start_page(scope, code, sample, size), encoding='utf-8')
-    shutil.copyfile(root/PREVIEW, out/PREVIEW)
+    # Retire only our former generated downloads on incremental builds.
+    for old in ('gijutsu-techo.zip', 'preview-20261227.png'):
+        (out/old).unlink(missing_ok=True)
 
-    # Explicit manifest, so stale files, untracked drafts and the ZIP itself can never enter the archive.
+    # Publish only the current page set in the sitemap.
     pages = ['index.html'] + [key+'/index.html' for key in (
         'start', 'ai', 'renovation', 'ampacity', 'electric', 'review', 'guides',
         'notices', 'fire', 'cases', 'specs')]
@@ -160,44 +135,8 @@ def publish(out, site, data, topics, worksets, render, air_modes, count):
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += ['<url><loc>'+html.escape(site+name.removesuffix('index.html'))+'</loc></url>' for name in pages]
     (out/'sitemap.xml').write_text('\n'.join(xml+['</urlset>', '']), encoding='utf-8')
-    assets = ['llms.txt', FULL, 'app.js', 'style.css', 'equipment.svg', PREVIEW]
-    assets += ['ghp/'+way+'check.txt' for way in air_modes]
     for filename in SOURCE_FILES:
         shutil.copyfile(root/filename, out/filename)
     if sum((json.loads((out/s).read_text(encoding='utf-8')) for s in SOURCE_FILES[:-1]), []) != data:
         raise ValueError('Update SOURCE_FILES to match the articles before publishing.')
-    help_text = f"""技術手帳　{scope}　資料番号 {code}
-制作・運営　TreeAI Works　　　{site}
-
-ZIPをすべて展開してから、index.html をブラウザーで開いてください。
-・index.html　サイト全体の入口。フォルダーの構成は変えずにお使いください。
-・GijutsuTecho.html　全記事、図、スタイルと検索機能を内蔵した単体版。各種の専用画面は index.html から利用できます。
-・{FULL}　AIへの添付用。全記事・出典・工事別の関連ID・GHP設計照合を一つにまとめたUTF-8テキストです。
-・{PREVIEW}　PCとスマートフォンのトップ画面見本（2026年12月27日）。
-・start/index.html　使い方と質問の例。原稿データは同梱のJSONファイルです。
-
-外部の原典本文は含みません。原典の閲覧や共有用の公開URLを開くには通信が必要です。
-しおりの保存はブラウザーの設定によります。公開版のしおりや閲覧履歴は含みません。
-AIの対応形式・読み取り範囲は利用環境によって異なります。参照した記事番号を確認してください。
-生成AIで編集した非公式の参考資料です。適用時点と条件は原典・契約図書で確認してください。
-"""
-    with zipfile.ZipFile(out/ARCHIVE, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
-        def add(name, value):
-            info = zipfile.ZipInfo(name)
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, value, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
-        add('README.txt', help_text)
-        for name in pages:
-            markup = (out/name).read_text(encoding='utf-8')
-            if name == 'start/index.html':
-                markup = start_page(scope, code, sample, size, True)
-            markup = local_page(markup, name, site)
-            if ARCHIVE in markup:
-                raise ValueError('Recursive download link in ' + name)
-            add(name, markup)
-        for name in [*assets, *SOURCE_FILES]:
-            add(name, (out/name).read_bytes())
-        add('GijutsuTecho.html', (root/'GijutsuTecho.html').read_bytes())
-    print(f'Offline: {len(pages)} pages, {scope}, {code}')
-
+    print(f'Offline TXT: {scope}, {code}')

@@ -6,16 +6,12 @@
 
 制作・運営　TreeAI Works
 
-## 一度で保存する
+## オフラインで読む
 
-- [サイト一式のZIP](https://treeai-works.github.io/gijutsu-techo/gijutsu-techo.zip) をすべて展開し、最初の階層の「index.html」を開きます。HTML、検索用スクリプト、スタイル、画像、専用の索引、工事別チェック、原稿JSON、単体版HTMLを含みます。外部の原典はリンク先で確認してください。
-- [AI用の全文テキスト](https://treeai-works.github.io/gijutsu-techo/llms-full.txt) を保存して添付すると、テーマごとにURLを渡す手間が省けます。全記事の本文、出典、確認例、工事別の記事番号、GHPの設計照合を収録しています。ZIP内の同名ファイルも使えます。
+- [全記事を1本のテキストで読む・保存する](https://treeai-works.github.io/gijutsu-techo/llms-full.txt)（UTF-8）。記事の本文、出典とURL、確認例、工事別の記事番号、GHPの設計照合を収録しています。AIにはこのファイルを添付できます。原典本文は各参照先で確認してください。
 - [使い方・読み取り確認](https://treeai-works.github.io/gijutsu-techo/start/) はスクリプトなしで読める小さなページです。AIに資料番号と掲載例の題名を尋ねると、この入口を参照できたかを確認できます。個別のページやファイルが読めるかは利用環境によります。
-- [PC・スマートフォンの画面見本](preview-20261227.png) はデザインを画像で伝えたいときに使えます。
 
 質問例　「今回の条件に関わる記事番号・出典名・適用条件と、図面や積算で照合する内容を示してください。実際に参照した範囲を明記し、未確認の原典と判断に必要な資料を挙げてください。」
-
-このページの「Code → Download ZIP」は編集用のソースです。ブラウザーで読めるサイト一式は上記の配布用ZIPです。
 
 ## 改修設計と既設流用
 
@@ -23,11 +19,17 @@
 
 [ケーブルの許容電流表](https://treeai-works.github.io/gijutsu-techo/ampacity/)はページと条件の案内です。SFCCの2024年9月表記のカタログと日本電線工業会の改正案内を参照し、低圧用の2026年改正版や内線規程との数値の一致は未確認です。
 
+## 高圧受電設備の停電・復電手順
+
+[計画停電の解説と原典](https://treeai-works.github.io/gijutsu-techo/t/sw501.html) ・ [手順書のチェック表](https://treeai-works.github.io/gijutsu-techo/review/?work=el-switching)
+
+単線結線図から充電範囲を追い、MCCBの先行開放、開閉サージ、試送電、フック棒式LBS、変圧器の一括励磁と保護協調を検討します。法令、契約で採用した場合の条件、製品例、推定を区別しています。記事番号は操作順を意味しません。現場の操作票や事故後の再投入には使えません。
+
 ## 電気設備工事の設計と積算
 
-[電気設備工事の索引](https://treeai-works.github.io/gijutsu-techo/electric/)には、電技解釈、数量積算、国の改修、東京都と国の標準仕様をまとめました。設計と積算の15分野から、テーマ別の本文、原典、工事別チェックを開けます。標準仕様書の絞り込みでは国の電気改修を独立して選択できます。
+[電気設備工事の索引](https://treeai-works.github.io/gijutsu-techo/electric/)には、電技解釈、数量積算、国の改修、東京都と国の標準仕様をまとめました。設計と積算の16分野から、テーマ別の本文、原典、工事別チェックを開けます。標準仕様書の絞り込みでは国の電気改修を独立して選択できます。
 
-電気設備の追加原稿は electric-design.json（電技解釈・数量積算・国の改修）、electric-power.json（受変電・電源）、electric-devices.json（照明・配線・動力等）、electric-comms.json（通信・防災）です。テーマを追加するときは build.py の electric_blocks に先頭記事のIDを登録してください。
+電気設備の追加原稿は electric-design.json（電技解釈・数量積算・国の改修）、electric-power.json（受変電・電源）、electric-devices.json（照明・配線・動力等）、electric-comms.json（通信・防災）、electric-switching.json（停電・復電）です。テーマを追加するときは build.py の electric_blocks に先頭記事のIDを登録してください。
 
 ## GHP空調更新の設計照合
 
@@ -69,9 +71,9 @@
 
 1. 原稿は `articles.json` と消防審査の追加記事用の `fire.json` にあります。消防審査の新しいテーマには、先頭記事のIDを `build.py` の `fire_areas` に登録してください。固定の `id`、分野 `trade`、テーマ `group`、工程 `phase`、タイトル `title`、解説 `body`、参照資料名とURLの組 `refs`、質問例 `ask`、解説の区分 `kind`、分類 `level`、タグ配列 `tags` を登録します。新たな出典や分野は `build.py` の出典判定や分野一覧にも追加してください。
 2. 一度公開したIDを再利用しないでください。テーマURLはそのテーマの先頭記事のIDに対応するため、既存テーマに追加するときは先頭記事を維持してください。
-3. Python 3.11以降で `python3 build.py` を実行します。標準ライブラリのみで公開用の `docs` と単体版 `GijutsuTecho.html` を生成します。単体版では外部のページURLを共有する代わりに本文をコピーできます。
+3. Python 3.11以降で `python3 build.py` を実行します。標準ライブラリのみで公開用の `docs` を生成します。オフライン配布は `docs/llms-full.txt` だけです。
 4. `docs/index.html` がトップ、`docs/n/` が個別記事、`docs/t/` がテーマ別本文、`docs/notices/` が告示索引、`docs/specs/` が標準仕様書索引、`docs/guides/` が方針・指針、`docs/review/` が工事別チェック、`docs/ai/` がAI向けの案内と索引です。配信先を変更するときは `build.py` の `site` とこの案内のリンクを変更し、再生成してください。
-5. 初回はリポジトリの「Settings → Pages → Build and deployment」で「Source」に「GitHub Actions」を選択します。`main` の更新時に `.github/workflows/pages.yml` がサイトを再生成し、`docs/` の中身だけを GitHub Pages に公開します。「Actions」から `main` を指定して再実行することもできます。ビルドで生成したファイルはリポジトリに含めません。配布用ZIP・全文・軽量ページ・サイトマップは distribution.py が毎回生成します。原稿ファイルを増やす際は SOURCE_FILES も更新してください。画面見本は日付付きの静止画です。デザイン変更時は見本と日付を合わせて更新します。
+5. 初回はリポジトリの「Settings → Pages → Build and deployment」で「Source」に「GitHub Actions」を選択します。`main` の更新時に `.github/workflows/pages.yml` がサイトを再生成し、`docs/` の中身だけを GitHub Pages に公開します。「Actions」から `main` を指定して再実行することもできます。ビルドで生成したファイルはリポジトリに含めません。全文テキスト・軽量ページ・サイトマップは distribution.py が毎回生成します。原稿ファイルを増やす際は SOURCE_FILES も更新してください。
 6. 公開前に記事・索引・共有用URLのリンク切れや誤りがないか確認してください。公開用のファイルや変更履歴に個人情報や認証情報を含めないよう、原稿と生成結果に加え、コミットの作成者名・メールアドレスも確認してください。メールアドレスの公開を避けるには、GitHub が提供する `noreply` アドレスを使用します。
 
 ## 編集方針

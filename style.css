@@ -372,6 +372,7 @@ nav .aiNav{color:#006a64}
 @media(max-width:790px){
  .downloads{display:grid;grid-template-columns:auto auto;align-items:center;padding:9px 10px;gap:8px;font-size:13px}
  .downloads a{justify-content:center;padding:9px 1px;gap:4px}
+ .downloads a:first-of-type{grid-column:1/-1}
  .downloads a:last-child{grid-row:1;grid-column:2;font-size:12px;padding:1px 0}
  .downloads small{font-size:10px;padding:1px 3px}
 }
