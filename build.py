@@ -1,4 +1,5 @@
 from pathlib import Path
+from distribution import download_bar, publish
 import json,html,re,collections,shutil
 root=Path(__file__).parent.resolve()
 out=root/'docs'
@@ -65,13 +66,14 @@ def htmlpage(content,port=False,title='',prefix='',index=False,ai=False):
     aiurl='#ai' if port else prefix+'ai/'
     nav=f'<header><div class="top wrap"><a class="brand" href="{base}#all">{logo}技術手帳</a><nav aria-label="メイン"><a class="{"current" if index else ""}" href="{base}#all">記事一覧</a><a href="{base}#themes">テーマ別</a><a class="aiNav {'current' if ai else ''}" href="{aiurl}">AIと使う</a><a href="{base}#sources">資料<span class="long">一覧</span></a><a href="{base}#about"><span class="long">サイト</span>案内</a></nav><a href="{base}#saved" class="bt" id="saved" aria-label="しおりを開く">{i("pin")}<span class="saveword">しおり</span><span class="pinNum">0</span></a></div></header>'
     fulltitle=esc(title)+' ｜ 技術手帳' if title else '技術手帳 ｜ 基礎から細則まで、技術者のための知識集'
-    description=(esc(title)+'。' if title else '')+'技術手帳は電気や建築、設備、情報技術の基礎と実務を解説する個人サイト。テーマのURLをAIに渡して、原典と適用条件を確認できます。'
-    style='<style>'+css+'</style>' if port else f'<link href="{prefix}style.css?v=010" rel="stylesheet">'
-    script='<script>'+js+'</script>' if port else f'<script src="{prefix}app.js?v=010"></script>'
+    description=(esc(title)+'。' if title else '')+'技術手帳は電気や建築、設備、情報技術の基礎と実務を解説する個人サイト。AI用の全文テキストとオフライン版を配布しています。'
+    alternate='' if port else f'<link rel="alternate" type="text/plain" href="{prefix}llms-full.txt" title="技術手帳の全記事">' if (index or ai) else ''
+    style='<style>'+css+'</style>' if port else f'<link href="{prefix}style.css?v=011" rel="stylesheet">'
+    script='<script>'+js+'</script>' if port else f'<script src="{prefix}app.js?v=011"></script>'
     return f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#09383c"><meta name="description" content="{description}">
-<title>{fulltitle}</title>{style}</head>
+<title>{fulltitle}</title>{alternate}{style}</head>
 <body data-build="{'offline' if port else 'pages'}">{nav}
 {content}
 <footer><div class="wrap"><span>技術手帳　／　非公式の個人制作資料・試作版<br>公開資料を基に生成AIで作成。適用条件は原典や個別の仕様でご確認ください。</span><span><span lang="en">TreeAI Works</span><br>編集日　2026.12.27</span></div></footer>
@@ -284,12 +286,12 @@ def ai_page(port=False):
         end='</section>';links=''
     else:
         start='<main class="wrap page"><div class="panel ai-page">';back='../index.html#all'
-        note='ウェブを読めるAIに、テーマのURLを渡してください。関連する記事の本文と適用条件、出典を一度に参照できます。'
+        note='全記事をまとめて渡すには、下の「AI用の全文」を保存して添付します。テーマを絞る場合は、一覧から本文を開いてURLや内容をコピーできます。'
         end='</div></main>'
         links=f'''<p class="index-links"><a href="../review/">工事別チェック</a>　<a href="../guides/">方針・指針</a>　<a href="../llms.txt">テキスト版のテーマ索引</a>　<a href="../index.html#about">編集方針</a></p>'''
     how='''<div class="sample"><strong>質問の例</strong><p>このページを読んで、GHPの室内機の台数だけで判断すると見落とす条件を、出典と一緒に教えて。機種固有の条件も明記して。</p></div>''' if not port else ''
     return f'''{start}<a class="back" href="{back}">← 記事一覧</a><div class="kicker">{i('spark')} AI GUIDE</div><h1>技術手帳をAIと使う</h1><p>{note}</p>
-{air_entry('../',port)}{how}<p><a href="{"#tag-標準仕様書" if port else "../specs/"}">標準仕様書を探す →</a>　<a href="{"#tag-告示" if port else "../notices/"}">告示の関連記事を探す →</a>　<a href="{"#tag-方針指針" if port else "../guides/"}">方針・指針を探す →</a>　<a href="{"#tag-東京消防庁" if port else "../fire/"}">消防審査の索引 →</a>　<a href="{"#tag-工事監査" if port else "../cases/"}">監査と事故から学ぶ →</a></p><p class="ai-note">URLを読めない場合はテーマを開き、「本文と質問をまとめてコピー」を使えます。参照できる範囲はAIの環境によります。回答は原典で確認してください。</p>
+{download_bar('../') if not port else ''}{air_entry('../',port)}{how}<p><a href="{"#tag-標準仕様書" if port else "../specs/"}">標準仕様書を探す →</a>　<a href="{"#tag-告示" if port else "../notices/"}">告示の関連記事を探す →</a>　<a href="{"#tag-方針指針" if port else "../guides/"}">方針・指針を探す →</a>　<a href="{"#tag-東京消防庁" if port else "../fire/"}">消防審査の索引 →</a>　<a href="{"#tag-工事監査" if port else "../cases/"}">監査と事故から学ぶ →</a></p><p class="ai-note">URLを読めない場合はテーマを開き、「本文と質問をまとめてコピー」を使えます。参照できる範囲はAIの環境によります。回答は原典で確認してください。</p>
 <div class="ai-find"><label class="search">{i('search')}<input id="topicFind" type="search" aria-label="テーマを検索" placeholder="テーマ、告示番号、タグで検索" maxlength="100"></label><b id="aiCount" aria-live="polite">{len(groups)}テーマ</b></div>
 <p id="aiNone" hidden>一致するテーマがありません。検索語を減らしてみてください。</p>
 {''.join(directory)}{links}{end}'''
@@ -319,7 +321,7 @@ def home(port):
  start=['ca401','ra414','dc401','ff417','mx405','pg414','ra409','sc402','co401','ca405','ra417','nq206','pe302','ne208','nr208','zi201','pe203','pe331','ne215','nr220','nq210','pm101','pe123','nm142','ne134','na114','pm146','pe116','nm138','ne144','na101','q101','x201','q106','x116','q201','x106','q210','x301','a103','t101','r10','t01','c103','v125','t127','c107','v138','a110','g01','b06','y01','g14','h01','f04','z09','e01','w01','j11','z07','v01','u01','m03','e02','p05']
  ordered=sorted(data,key=lambda a:start.index(a['id']) if a['id'] in start else len(start))
  cards='\n'.join(card(x,port) for x in ordered)
- aihelp='本文と質問をまとめてコピー' if port else 'テーマのURLをAIに渡す'
+ aihelp='本文と質問をまとめてコピー' if port else 'AIに渡す方法と一括保存'
  resources='' if port else '<div class="wrap resources"><a href="specs/">標準仕様書</a><a href="review/">工事別チェック</a><a href="cases/">監査と事故</a><a href="fire/">消防基準</a><a href="guides/">方針・指針</a><a href="guides/#changes">改定履歴</a></div>'
  body=f'''<main><div id="catalog"><section class="hero"><div class="wrap">{hero}
 <div class="kicker">ENGINEERING　/　FIELD NOTES</div>
@@ -327,7 +329,7 @@ def home(port):
 <a class="ai-cta" href="{aiurl}">{i('spark')}{aihelp} <span>→</span></a>
 <form class="lookup" role="search"><label class="search">{i("search")}<input type="search" id="q" placeholder="キーワード、タグ、記事番号で検索" aria-label="記事を検索" autocomplete="off" maxlength="120"><kbd>/</kbd></label>
 <div class="keyword browse"><a class="notice-go" href="{noticeurl}">告示{"記事" if port else "索引"}<span aria-hidden="true"> ↗</span></a>{qs}</div></form></div></section>
-{resources}{"<div class='wrap'>"+air_entry()+"</div>" if not port else ""}<div class="wrap layout"><aside><h2 class="aside-title">{i("folder")}分野で探す</h2><div class="trades">{sidebar}</div>
+{resources}{"<div class='wrap'>"+air_entry()+download_bar('')+"</div>" if not port else ""}<div class="wrap layout"><aside><h2 class="aside-title">{i("folder")}分野で探す</h2><div class="trades">{sidebar}</div>
 <div class="sidefoot"><b>資料の読み方</b>原典の版や対象機種、採用されている仕様を確認してください。<p style="margin-top:10px"><a href="#sources">参照資料を見る →</a></p></div></aside>
 <section id="list"><div class="bar"><div class="hflex"><h2 id="title">記事一覧</h2><span class="count" id="count" aria-live="polite">{len(data)} 件</span></div>
 <div class="filters"><select id="trade-m" aria-label="分野">{options(trades)}</select><select id="phase" aria-label="工程"><option value="">全工程</option>{options(['設計','積算','施工','検査','保全'])}</select><select id="org" aria-label="出典"><option value="">全出典</option>{options(list(dict.fromkeys(origin(u) for x in data for l,u in x['refs'])))}</select><button class="bt printer" id="print" title="表示中の全記事を印刷" aria-label="印刷">{i("print")}<span class="mobileHide">印刷</span></button></div></div>
@@ -963,6 +965,7 @@ write(out/'cases'/'index.html',case_page())
 write(out/'specs'/'index.html',spec_index())
 write(out/'ai'/'index.html',htmlpage(ai_page(),title='AIと使う',prefix='../',ai=True))
 lines=['# 技術手帳','','> 技術の基礎や仕様の細則を具体例と出典で解説する非公式の個人サイト。','', 'テーマのページに記事の全文と参照資料があります。法令・契約条件・製品例は適用範囲が異なります。','', f'- [改修設計の手引き]({site}renovation/)　{len(renov_heads)}テーマ・{len(renovation)}記事。建築・消防の既存遡及、既設流用、短絡計算、機電の工事区分、供給協議、学校、積算と設計変更。', f'- [ケーブルの許容電流表を探す]({site}ampacity/)　メーカー資料の参照先と適用条件。', f'- [電気設備工事の設計と積算]({site}electric/)　{len(electric_heads)}テーマ・{len(electric)}記事。電技解釈、数量積算、国の改修、東京都と国の電気工事。各テーマに出典と設計照合例。', f'- [GHP空調更新の設計照合・最優先10件]({site}ghp/)　設計者向け。機械図と電気図・計算書・積算の相互照合。', f'- [優先31件]({site}ghp/priority/) ／ [全110件]({site}ghp/all/) ／ [テキスト版]({site}ghp/all/check.txt)', f'- [標準仕様書から探す]({site}specs/)',f'- [方針・指針と設計基準]({site}guides/)　建築設備設計基準、東京都、東京消防庁、国の指針と改定履歴。',f'- [工事監査・会計検査・事故事例]({site}cases/)　公表された経緯と技術手帳の確認例を分けて掲載しています。当時の適用条件や推定原因を他の案件にそのまま当てはめないでください。',f'- [消防審査の索引]({site}fire/)　東京消防庁の予防事務審査・検査基準。Ⅰは2026-07-13、Ⅱ・Ⅲは2026-03-16現在。管轄と適用時点を確認し、◆印の行政指導を法令上の義務と区別してください。',f'- [工事別チェック]({site}review/)　条件別の照合項目、解説へのリンク。', f'- [告示索引]({site}notices/)　告示番号・発出元・分野から各記事と参照先を探せます。','', '## テーマ別の本文と出典','']
+lines[4:4] = [f'- [一括保存と読み取り確認]({site}start/)', f'- [技術手帳の全記事・出典・GHP設計照合（TXT）]({site}llms-full.txt)', '']
 for g in groups:
     ids='、'.join(dict.fromkeys(n for x in members(g) for n in notice_numbers(x)))
     lines.append(f'- [{g}]({site}t/{topics[g]}.html) — '+ ' ／ '.join(x['title'] for x in members(g))+('　【'+ids+'】' if ids else ''))
@@ -971,4 +974,5 @@ write(out/'llms.txt','\n'.join(lines)+'\n')
 for x in data:write(out/'n'/(x['id']+'.html'),article(x))
 for g in groups:write(out/'t'/(topics[g]+'.html'),topic(g))
 write(root/'GijutsuTecho.html',home(True))
+publish(out,site,data,topics,worksets+fire_worksets+case_sets+spec_sets,inner,air_modes,len(air_rows))
 print('Articles:',len(data),'Topics:',len(groups))

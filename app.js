@@ -71,7 +71,7 @@ function hashIndex(){
  if(!main)return;
  let hash=location.hash.slice(1);
  try{hash=decodeURIComponent(hash)}catch{hash='all'}
- if(hash==='ai'&&!one('#ai')){location.replace('ai/');return}
+ if(hash==='ai'&&!one('#ai')){location.replace(location.protocol==='file:'?'ai/index.html':'ai/');return}
  const extra=['themes','about','sources','ai'].includes(hash);
  if(extra){
   one('#catalog').hidden=true;onlyPins=false;updateMarks();all('.extra').forEach(e=>e.hidden=e.id!==hash);window.scrollTo(0,0);
@@ -100,7 +100,16 @@ function request(box){
  const get=k=>one(k,box).textContent.trim();
  return '【'+get('.topic')+'】 '+get('.tags .type')+'\n'+all('.case-head,.text p,.text tr,.text caption',box).map(el=>el.matches('tr')?all('th,td',el).map(t=>t.textContent).join(' ／ '):el.textContent.trim()).join('\n')+'\n'+get('.rule')+'\n照合依頼　'+get('.ask p')+'\n参照　'+all('.refs a',box).map(e=>e.textContent.trim()+' '+e.href).join('\n');
 }
-function getURL(btn){return new URL(btn.dataset.href,location.href).href}
+// A shared link should never contain the reader's local filesystem path.
+const onlinePage=document.body.dataset.online;
+function shareLink(href){return new URL(href,onlinePage||location.href).href}
+function shareFilters(value){
+ const u=new URL(value);
+ if(!onlinePage)return u.href;
+ const web=new URL(onlinePage);
+ web.search=u.search;web.hash=u.hash;return web.href;
+}
+function getURL(btn){return shareLink(btn.dataset.href)}
 function question(btn){
  let subject=btn.dataset.subject;
  let ask=subject?'「'+subject+'」について、ページ内の各記事の要点、適用条件、見落としやすい点を出典とともに整理してください。':one('.ask p',btn.closest('.record')).textContent.trim();
@@ -230,7 +239,7 @@ if(one('#caseFilters')){
  for(const b of buttons)b.onclick=()=>{kind=b.dataset.kind;show(true)};
  query.oninput=phase.onchange=source.onchange=()=>show(true);
  one('#caseClear').onclick=()=>{kind='';query.value=phase.value=source.value='';show(true)};
- one('#caseShare').onclick=()=>copy(filterUrl(true));
+ one('#caseShare').onclick=()=>copy(shareFilters(filterUrl(true)));
  box.hidden=false;show(false);
 }
 
@@ -285,11 +294,11 @@ if(one('#review')){
  }
  function questions(n){
    const head=rules+'\n次の項目を提示資料と照合し、該当図番・不整合・追加確認事項を簡潔に示してください。法令、採用仕様、指針、行政指導（東京消防庁の◆印）、実務例は区別し、適用外のときは理由を示してください。';
-   copy(head+'\n\n'+pending.slice(0,n).map(row=>'【'+row.dataset.label+'】'+one('strong',row).textContent+'\n'+(row.dataset.works.includes('spec-')?one('small',row).textContent+'\n':'')+one('p',row).textContent+'\n'+one('a',row).href).join('\n\n'));
+   copy(head+'\n\n'+pending.slice(0,n).map(row=>'【'+row.dataset.label+'】'+one('strong',row).textContent+'\n'+(row.dataset.works.includes('spec-')?one('small',row).textContent+'\n':'')+one('p',row).textContent+'\n'+shareLink(one('a',row).getAttribute('href'))).join('\n\n'));
  }
  one('#review').addEventListener('change',refresh);
  one('#workClear').onclick=()=>{jobs.forEach(el=>el.checked=false);focus.value='';refresh()};
- one('#workShare').onclick=()=>copy(url.toString());
+ one('#workShare').onclick=()=>copy(shareFilters(url));
  one('#askAll').onclick=()=>questions(pending.length);
  one('#askFive').onclick=()=>questions(5);
  refresh();

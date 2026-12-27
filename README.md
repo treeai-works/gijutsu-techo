@@ -1,10 +1,21 @@
 # 技術手帳
 
-[技術手帳を開く](https://treeai-works.github.io/gijutsu-techo/)　・　[AIと使う](https://treeai-works.github.io/gijutsu-techo/ai/)　・　[テキスト版のテーマ索引](https://treeai-works.github.io/gijutsu-techo/llms.txt)
+[技術手帳を開く](https://treeai-works.github.io/gijutsu-techo/)　・　[AIと使う](https://treeai-works.github.io/gijutsu-techo/ai/)　・　[テキスト版のテーマ索引](https://treeai-works.github.io/gijutsu-techo/llms.txt)　・　[サイトマップ](https://treeai-works.github.io/gijutsu-techo/sitemap.xml)
 
 技術者のための日本語の知識集です。単位の読み方から設備設計、施工、検査まで、一つの疑問を一つの記事で扱います。電気・建築・設備を中心に、分野をまたぐ技術や情報技術の基礎も掲載しています。
 
 制作・運営　TreeAI Works
+
+## 一度で保存する
+
+- [サイト一式のZIP](https://treeai-works.github.io/gijutsu-techo/gijutsu-techo.zip) をすべて展開し、最初の階層の「index.html」を開きます。HTML、検索用スクリプト、スタイル、画像、専用の索引、工事別チェック、原稿JSON、単体版HTMLを含みます。外部の原典はリンク先で確認してください。
+- [AI用の全文テキスト](https://treeai-works.github.io/gijutsu-techo/llms-full.txt) を保存して添付すると、テーマごとにURLを渡す手間が省けます。全記事の本文、出典、確認例、工事別の記事番号、GHPの設計照合を収録しています。ZIP内の同名ファイルも使えます。
+- [使い方・読み取り確認](https://treeai-works.github.io/gijutsu-techo/start/) はスクリプトなしで読める小さなページです。AIに資料番号と掲載例の題名を尋ねると、この入口を参照できたかを確認できます。個別のページやファイルが読めるかは利用環境によります。
+- [PC・スマートフォンの画面見本](preview-20261227.png) はデザインを画像で伝えたいときに使えます。
+
+質問例　「今回の条件に関わる記事番号・出典名・適用条件と、図面や積算で照合する内容を示してください。実際に参照した範囲を明記し、未確認の原典と判断に必要な資料を挙げてください。」
+
+このページの「Code → Download ZIP」は編集用のソースです。ブラウザーで読めるサイト一式は上記の配布用ZIPです。
 
 ## 改修設計と既設流用
 
@@ -60,7 +71,7 @@
 2. 一度公開したIDを再利用しないでください。テーマURLはそのテーマの先頭記事のIDに対応するため、既存テーマに追加するときは先頭記事を維持してください。
 3. Python 3.11以降で `python3 build.py` を実行します。標準ライブラリのみで公開用の `docs` と単体版 `GijutsuTecho.html` を生成します。単体版では外部のページURLを共有する代わりに本文をコピーできます。
 4. `docs/index.html` がトップ、`docs/n/` が個別記事、`docs/t/` がテーマ別本文、`docs/notices/` が告示索引、`docs/specs/` が標準仕様書索引、`docs/guides/` が方針・指針、`docs/review/` が工事別チェック、`docs/ai/` がAI向けの案内と索引です。配信先を変更するときは `build.py` の `site` とこの案内のリンクを変更し、再生成してください。
-5. 初回はリポジトリの「Settings → Pages → Build and deployment」で「Source」に「GitHub Actions」を選択します。`main` の更新時に `.github/workflows/pages.yml` がサイトを再生成し、`docs/` の中身だけを GitHub Pages に公開します。「Actions」から `main` を指定して再実行することもできます。生成したファイルはリポジトリに含めません。
+5. 初回はリポジトリの「Settings → Pages → Build and deployment」で「Source」に「GitHub Actions」を選択します。`main` の更新時に `.github/workflows/pages.yml` がサイトを再生成し、`docs/` の中身だけを GitHub Pages に公開します。「Actions」から `main` を指定して再実行することもできます。ビルドで生成したファイルはリポジトリに含めません。配布用ZIP・全文・軽量ページ・サイトマップは distribution.py が毎回生成します。原稿ファイルを増やす際は SOURCE_FILES も更新してください。画面見本は日付付きの静止画です。デザイン変更時は見本と日付を合わせて更新します。
 6. 公開前に記事・索引・共有用URLのリンク切れや誤りがないか確認してください。公開用のファイルや変更履歴に個人情報や認証情報を含めないよう、原稿と生成結果に加え、コミットの作成者名・メールアドレスも確認してください。メールアドレスの公開を避けるには、GitHub が提供する `noreply` アドレスを使用します。
 
 ## 編集方針
